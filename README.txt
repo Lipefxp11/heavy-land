@@ -1,0 +1,2 @@
+HEAVY LAND — site estático
+Abra index.html no navegador ou envie todo o conteúdo desta pasta para uma hospedagem estática. Não requer servidor, dependências ou banco de dados. Os botões Android e PC abrem avisos locais; nenhum arquivo do jogo é distribuído. As imagens originais incluem a marca anterior. A versão PC é apresentada como plataforma pretendida, sem confirmação de lançamento. Para atualizar, edite index.html, style.css e script.js. Créditos informados pelo solicitante: Ricardo Santos.
