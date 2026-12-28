@@ -1,2 +1,2 @@
-HEAVY LAND — site estático
-Abra index.html no navegador ou envie todo o conteúdo desta pasta para uma hospedagem estática. Não requer servidor, dependências ou banco de dados. Todos os botões de download redirecionam ao grupo oficial do WhatsApp; nenhum arquivo do jogo é distribuído pelo site. As imagens originais incluem a marca anterior. A versão PC é apresentada como plataforma pretendida, sem confirmação de lançamento. Para atualizar, edite index.html, style.css e script.js. Créditos informados pelo solicitante: Ricardo Santos.
+HEAVY LAND — Site oficial / Série 06.0
+Substitua index.html, style.css e script.js no GitHub e envie as novas imagens da pasta assets. Preserve a estrutura de pastas. Faça commit e aguarde o GitHub Pages publicar. Todos os botões de download e comunidade levam ao convite do WhatsApp fornecido. Multiplayer anunciado como em desenvolvimento; versão PC anunciada sem data confirmada.
