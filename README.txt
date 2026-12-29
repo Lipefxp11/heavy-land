@@ -1,2 +1,4 @@
-HEAVY LAND 6.2 — Site estático
-Extraia este ZIP e envie todos os arquivos e pastas da raiz para o GitHub Pages. Preserve downloads/ e assets/. Os dois pacotes originais estão inclusos. Configure Pages para publicar a branch main na raiz. Os requisitos mínimos de CPU/RAM do PC não foram validados. Multiplayer beta em LAN. Não há publicação automática.
+HEAVY LAND 6.2 — atualização do site e Developer Console
+Extraia o ZIP. Envie os arquivos HTML, CSS e JS para a raiz do repositório Lipefxp11/heavy-land, substituindo os anteriores. A pasta assets já existente pode ser mantida se estiver completa; este pacote inclui as imagens originais. Não é necessário enviar APK/ZIP novamente: os links apontam para GitHub Releases v6.2.
+Painel: https://lipefxp11.github.io/heavy-land/admin.html (se GitHub Pages estiver configurado no endereço padrão).
+O painel é público, não possui login e consulta a API pública do GitHub. Não contém tokens. A API tem limites de consultas. Não mede instalações ou jogadores únicos. Não há telemetria do APK.
