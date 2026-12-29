@@ -1,16 +1,496 @@
+
 'use strict';
-const api='https://raw.githubusercontent.com/Lipefxp11/heavy-land/main/stats.json';
-const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('pt-BR');
-let busy=false,last=null;
-function summarize(releases){return releases.filter(r=>!r.draft).map(r=>{let android=0,pc=0;for(const a of r.assets||[]){const n=a.name.toLowerCase(),count=Number(a.download_count)||0;if(n.endsWith('.apk'))android+=count;else if(/(?:^|[-_.])pc(?:[-_.]|$)/.test(n)&&n.endsWith('.zip'))pc+=count;}return {tag:r.tag_name,android,pc};});}
-async function refresh(){if(busy)return;busy=true;$('refresh').disabled=true;$('status').textContent='Consultando GitHub…';try{const res=await fetch(api+'?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const releases=await res.json();if(!Array.isArray(releases))throw Error('Dados inválidos');const rows=summarize(releases),a=rows.reduce((s,r)=>s+r.android,0),p=rows.reduce((s,r)=>s+r.pc,0),t=a+p;for(const [id,n] of Object.entries({total:t,android:a,pc:p,versions:rows.length}))$(id).textContent=fmt(n);const ap=t?a/t*100:0,pp=t?p/t*100:0;$('androidbar').style.width=ap+'%';$('pcbar').style.width=pp+'%';$('apct').textContent=ap.toFixed(1)+'%';$('ppct').textContent=pp.toFixed(1)+'%';$('bar').setAttribute('aria-label',`Android ${ap.toFixed(1)}%, PC ${pp.toFixed(1)}%`);$('rows').replaceChildren();for(const r of rows){const tr=document.createElement('tr');for(const v of [r.tag,fmt(r.android),fmt(r.pc),fmt(r.android+r.pc)]){const td=document.createElement('td');td.textContent=v;tr.append(td);}$('rows').append(tr);}if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='Nenhuma versão publicada.';tr.append(td);$('rows').append(tr);}last=new Date().toLocaleString('pt-BR');$('status').textContent='Dados consultados em '+last+' • GitHub Releases';}catch(e){$('status').textContent='Não foi possível consultar o GitHub. '+(last?'Últimos dados mantidos: '+last:'Nenhum dado confirmado.')+' Tente novamente mais tarde.';}finally{busy=false;$('refresh').disabled=false;}}
-$('refresh').addEventListener('click',refresh);setInterval(()=>{if(!document.hidden&&!$('adminPanel').hidden)refresh()},60000);
-import {auth,db} from './firebase.js';
-import {onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {collection,getDocs,query,limit,deleteDoc,doc} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-let generation=0;
-async function privateData(g){for(const [name,list,status] of [['players','playersList','playersStatus'],['reports','reportsList','reportsStatus']]){try{const snap=await getDocs(query(collection(db,name),limit(100)));if(g!==generation)return;$(list).replaceChildren();$(status).textContent=snap.size+' registros exibidos (limite 100).';for(const item of snap.docs){const d=item.data(),el=document.createElement(name==='players'?'li':'article');el.textContent=name==='players'?d.nickname:(d.type+': '+d.message);if(name==='reports'){const b=document.createElement('button');b.textContent='Excluir reporte';b.onclick=async()=>{if(!confirm('Excluir este reporte?'))return;try{await deleteDoc(doc(db,'reports',item.id));el.remove();}catch(e){$(status).textContent='Não foi possível excluir.';}};el.append(b);}$(list).append(el);}}catch(e){if(g===generation)$(status).textContent='Acesso negado ou conexão indisponível.';}}}
-$('loginForm').onsubmit=async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$('email').value,$('password').value);$('password').value='';}catch(e){$('loginStatus').textContent='Não foi possível entrar. Confira os dados.';}};
-$('logout').onclick=()=>signOut(auth);
-onAuthStateChanged(auth,async user=>{const g=++generation;$('adminPanel').hidden=true;$('loginScreen').hidden=false;$('playersList').replaceChildren();$('reportsList').replaceChildren();if(!user)return;try{await getDocs(query(collection(db,'reports'),limit(1)));if(g!==generation)return;$('loginScreen').hidden=true;$('adminPanel').hidden=false;refresh();privateData(g);}catch(e){if(g!==generation)return;await signOut(auth);$('loginStatus').textContent='Conta sem autorização administrativa ou conexão indisponível.';}});
-$('refresh').addEventListener('click',()=>privateData(generation));
+
+import { auth, db } from './firebase.js';
+
+import {
+    onAuthStateChanged,
+    signInWithEmailAndPassword,
+    signOut
+} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+
+import {
+    collection,
+    getDocs,
+    query,
+    limit,
+    deleteDoc,
+    doc
+} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+
+const api = 'https://raw.githubusercontent.com/Lipefxp11/heavy-land/main/stats.json';
+
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('pt-BR');
+
+let busy = false;
+let last = null;
+let generation = 0;
+let authorized = false;
+let signingIn = false;
+
+function setText(id, value) {
+    const el = $(id);
+    if (el) el.textContent = value;
+}
+
+function firebaseError(error) {
+
+    const code = error.code || 'unknown';
+
+    const messages = {
+        'auth/invalid-api-key':
+            'API Key do Firebase incorreta.',
+
+        'auth/api-key-not-valid':
+            'API Key inválida.',
+
+        'auth/invalid-credential':
+            'E-mail ou senha incorretos.',
+
+        'auth/wrong-password':
+            'Senha incorreta.',
+
+        'auth/user-not-found':
+            'Conta não encontrada.',
+
+        'auth/invalid-email':
+            'E-mail inválido.',
+
+        'auth/user-disabled':
+            'Conta desativada.',
+
+        'auth/operation-not-allowed':
+            'Login por e-mail não habilitado.',
+
+        'auth/network-request-failed':
+            'Falha na conexão com o Firebase.',
+
+        'auth/too-many-requests':
+            'Muitas tentativas. Aguarde e tente novamente.',
+
+        'auth/unauthorized-domain':
+            'Domínio não autorizado no Firebase.',
+
+        'permission-denied':
+            'Conta sem autorização administrativa.',
+
+        'unavailable':
+            'Firebase temporariamente indisponível.'
+    };
+
+    return (messages[code] ||
+        'Não foi possível concluir a operação.')
+        + ' [' + code + ']';
+}
+
+function summarize(releases) {
+
+    return releases
+        .filter(r => !r.draft)
+        .map(r => {
+
+            let android = 0;
+            let pc = 0;
+
+            for (const a of r.assets || []) {
+
+                const n = a.name.toLowerCase();
+                const count = Number(a.download_count) || 0;
+
+                if (n.endsWith('.apk')) {
+
+                    android += count;
+
+                } else if (
+                    /(?:^|[-_.])pc(?:[-_.]|$)/.test(n)
+                    && n.endsWith('.zip')
+                ) {
+
+                    pc += count;
+
+                }
+            }
+
+            return {
+                tag: r.tag_name,
+                android,
+                pc
+            };
+        });
+}
+
+async function refresh() {
+
+    if (busy || !authorized) return;
+
+    busy = true;
+
+    const g = generation;
+
+    $('refresh').disabled = true;
+
+    setText('status', 'Consultando GitHub...');
+
+    try {
+
+        const res = await fetch(
+            api + '?t=' + Date.now(),
+            { cache: 'no-store' }
+        );
+
+        if (!res.ok) {
+            throw Error('HTTP ' + res.status);
+        }
+
+        const releases = await res.json();
+
+        if (!Array.isArray(releases)) {
+            throw Error('Dados inválidos');
+        }
+
+        if (g !== generation || !authorized) return;
+
+        const rows = summarize(releases);
+
+        const a = rows.reduce(
+            (s, r) => s + r.android, 0
+        );
+
+        const p = rows.reduce(
+            (s, r) => s + r.pc, 0
+        );
+
+        const t = a + p;
+
+        setText('total', fmt(t));
+        setText('android', fmt(a));
+        setText('pc', fmt(p));
+        setText('versions', fmt(rows.length));
+
+        const ap = t ? a / t * 100 : 0;
+        const pp = t ? p / t * 100 : 0;
+
+        $('androidbar').style.width = ap + '%';
+        $('pcbar').style.width = pp + '%';
+
+        setText('apct', ap.toFixed(1) + '%');
+        setText('ppct', pp.toFixed(1) + '%');
+
+        $('bar').setAttribute(
+            'aria-label',
+            `Android ${ap.toFixed(1)}%, PC ${pp.toFixed(1)}%`
+        );
+
+        $('rows').replaceChildren();
+
+        for (const r of rows) {
+
+            const tr = document.createElement('tr');
+
+            for (const v of [
+                r.tag,
+                fmt(r.android),
+                fmt(r.pc),
+                fmt(r.android + r.pc)
+            ]) {
+
+                const td = document.createElement('td');
+
+                td.textContent = v;
+                tr.append(td);
+            }
+
+            $('rows').append(tr);
+        }
+
+        if (!rows.length) {
+
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+
+            td.colSpan = 4;
+            td.textContent = 'Nenhuma versão publicada.';
+
+            tr.append(td);
+            $('rows').append(tr);
+        }
+
+        last = new Date().toLocaleString('pt-BR');
+
+        setText(
+            'status',
+            'Atualizado em ' + last + ' • GitHub Releases'
+        );
+
+    } catch (e) {
+
+        if (g === generation && authorized) {
+
+            setText(
+                'status',
+                'Falha ao consultar GitHub. ' +
+                (last ? 'Última consulta: ' + last : '')
+            );
+        }
+
+    } finally {
+
+        busy = false;
+        $('refresh').disabled = false;
+
+    }
+}
+
+async function privateData(g) {
+
+    if (!authorized || g !== generation) return;
+
+    const collections = [
+        ['players', 'playersList', 'playersStatus'],
+        ['reports', 'reportsList', 'reportsStatus']
+    ];
+
+    for (const [name, list, status] of collections) {
+
+        if (!authorized || g !== generation) return;
+
+        const container = $(list);
+
+        if (!container) continue;
+
+        try {
+
+            const snap = await getDocs(
+                query(collection(db, name), limit(100))
+            );
+
+            if (g !== generation || !authorized) return;
+
+            container.replaceChildren();
+
+            setText(
+                status,
+                snap.size + ' registros exibidos (limite 100).'
+            );
+
+            if (snap.empty) {
+
+                container.textContent =
+                    'Nenhum registro encontrado.';
+
+                continue;
+            }
+
+            for (const item of snap.docs) {
+
+                const d = item.data();
+
+                const el = document.createElement(
+                    name === 'players' ? 'li' : 'article'
+                );
+
+                el.textContent = name === 'players'
+                    ? (d.nickname || 'Sem nickname')
+                    : (d.type || 'Reporte') + ': ' + (d.message || '');
+
+                if (name === 'reports') {
+
+                    const b = document.createElement('button');
+
+                    b.textContent = 'Excluir reporte';
+
+                    b.onclick = async () => {
+
+                        if (!authorized || g !== generation) return;
+
+                        if (!confirm('Excluir este reporte?')) return;
+
+                        b.disabled = true;
+
+                        try {
+
+                            await deleteDoc(
+                                doc(db, 'reports', item.id)
+                            );
+
+                            if (g === generation && authorized) {
+                                await privateData(g);
+                            }
+
+                        } catch (e) {
+
+                            if (g === generation && authorized) {
+                                setText(status, firebaseError(e));
+                            }
+
+                        } finally {
+
+                            b.disabled = false;
+
+                        }
+                    };
+
+                    el.append(b);
+                }
+
+                container.append(el);
+            }
+
+        } catch (e) {
+
+            if (g === generation && authorized) {
+
+                container.replaceChildren();
+                setText(status, firebaseError(e));
+
+            }
+        }
+    }
+}
+
+$('loginForm').onsubmit = async e => {
+
+    e.preventDefault();
+
+    if (signingIn) return;
+
+    const email = $('email').value.trim();
+    const password = $('password').value;
+
+    const button = $('loginForm')
+        .querySelector('button[type="submit"], button');
+
+    if (!email || !password) {
+
+        setText(
+            'loginStatus',
+            'Preencha o e-mail e a senha.'
+        );
+
+        return;
+    }
+
+    signingIn = true;
+
+    if (button) button.disabled = true;
+
+    setText('loginStatus', 'Conectando ao Firebase...');
+
+    try {
+
+        await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
+    } catch (e) {
+
+        setText('loginStatus', firebaseError(e));
+
+    } finally {
+
+        $('password').value = '';
+        signingIn = false;
+
+        if (button) button.disabled = false;
+
+    }
+};
+
+$('logout').onclick = async () => {
+
+    try {
+
+        await signOut(auth);
+
+    } catch (e) {
+
+        setText('status', firebaseError(e));
+
+    }
+};
+
+onAuthStateChanged(auth, async user => {
+
+    const g = ++generation;
+
+    authorized = false;
+
+    $('adminPanel').hidden = true;
+    $('loginScreen').hidden = false;
+
+    $('playersList')?.replaceChildren();
+    $('reportsList')?.replaceChildren();
+
+    setText('playersStatus', '');
+    setText('reportsStatus', '');
+
+    if (!user) return;
+
+    setText(
+        'loginStatus',
+        'Verificando permissões administrativas...'
+    );
+
+    try {
+
+        await getDocs(
+            query(collection(db, 'reports'), limit(1))
+        );
+
+        if (g !== generation) return;
+
+        authorized = true;
+
+        $('loginScreen').hidden = true;
+        $('adminPanel').hidden = false;
+
+        setText('loginStatus', '');
+        setText('adminEmail', user.email || '');
+
+        refresh();
+        privateData(g);
+
+    } catch (e) {
+
+        if (g !== generation) return;
+
+        authorized = false;
+
+        const message = firebaseError(e);
+
+        try {
+
+            await signOut(auth);
+
+        } catch (_) {
+
+            // O painel permanece bloqueado.
+
+        }
+
+        setText('loginStatus', message);
+
+    }
+});
+
+$('refresh').addEventListener('click', () => {
+
+    if (!authorized) return;
+
+    refresh();
+    privateData(generation);
+
+});
+
+setInterval(() => {
+
+    if (!document.hidden && authorized) {
+
+        refresh();
+
+    }
+
+}, 60000);
