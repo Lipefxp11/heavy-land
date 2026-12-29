@@ -3,4 +3,4 @@ const viewer=document.querySelector('#viewer');
 const gallery=document.querySelector('#gallery');
 viewer.querySelector('.close').addEventListener('click',()=>viewer.close());
 viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});
-images.forEach((name,i)=>{const b=document.createElement('button'),img=document.createElement('img');b.type='button';img.src='assets/'+name;img.alt='Heavy Land 6.0 — captura '+(i+1);img.loading='lazy';b.append(img);b.addEventListener('click',()=>{viewer.querySelector('img').src=img.src;viewer.querySelector('img').alt=img.alt;viewer.showModal()});gallery.append(b)});
+images.forEach((name,i)=>{const b=document.createElement('button'),img=document.createElement('img');b.type='button';img.src='assets/'+name;img.alt='Heavy Land 6.2 — captura '+(i+1);img.loading='lazy';b.append(img);b.addEventListener('click',()=>{viewer.querySelector('img').src=img.src;viewer.querySelector('img').alt=img.alt;viewer.showModal()});gallery.append(b)});

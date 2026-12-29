@@ -1,2 +1,2 @@
-HEAVY LAND — Site oficial / Série 06.0
-Substitua index.html, style.css e script.js no GitHub e envie as novas imagens da pasta assets. Preserve a estrutura de pastas. Faça commit e aguarde o GitHub Pages publicar. Todos os botões de download e comunidade levam ao convite do WhatsApp fornecido. Multiplayer anunciado como em desenvolvimento; versão PC anunciada sem data confirmada.
+HEAVY LAND 6.2 — Site estático
+Extraia este ZIP e envie todos os arquivos e pastas da raiz para o GitHub Pages. Preserve downloads/ e assets/. Os dois pacotes originais estão inclusos. Configure Pages para publicar a branch main na raiz. Os requisitos mínimos de CPU/RAM do PC não foram validados. Multiplayer beta em LAN. Não há publicação automática.
