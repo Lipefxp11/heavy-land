@@ -1,0 +1,20 @@
+Adicione o bloco abaixo DENTRO de match /databases/{database}/documents, antes do fechamento. Preserve todas as regras atuais, inclusive isAdmin(). Não substitua o UID nem as regras de reports/players. Se sua função administrativa tiver outro nome, ajuste a chamada.
+
+match /publicConfig/{id} {
+  allow read: if id == 'live';
+  allow create, update: if id == 'live' && isAdmin()
+    && request.resource.data.keys().hasAll(['siteMaintenance','androidMaintenance','pcMaintenance','multiplayerMaintenance','androidEnabled','pcEnabled','announcement','maintenanceMessage','version','changelog','mandatory'])
+    && request.resource.data.keys().hasOnly(['siteMaintenance','androidMaintenance','pcMaintenance','multiplayerMaintenance','androidEnabled','pcEnabled','announcement','maintenanceMessage','version','changelog','mandatory'])
+    && request.resource.data.siteMaintenance is bool
+    && request.resource.data.androidMaintenance is bool
+    && request.resource.data.pcMaintenance is bool
+    && request.resource.data.multiplayerMaintenance is bool
+    && request.resource.data.androidEnabled is bool
+    && request.resource.data.pcEnabled is bool
+    && request.resource.data.mandatory is bool
+    && request.resource.data.announcement is string && request.resource.data.announcement.size() <= 1000
+    && request.resource.data.maintenanceMessage is string && request.resource.data.maintenanceMessage.size() <= 500
+    && request.resource.data.version is string && request.resource.data.version.size() > 0 && request.resource.data.version.size() <= 32
+    && request.resource.data.changelog is string && request.resource.data.changelog.size() <= 2000;
+  allow delete: if false;
+}

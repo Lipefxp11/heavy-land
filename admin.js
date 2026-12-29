@@ -1,6 +1,7 @@
 
 'use strict';
 
+import { loadControl, clearControl } from "./control-admin.js?v=40";
 import { auth, db } from './firebase.js';
 
 import {
@@ -417,6 +418,7 @@ onAuthStateChanged(auth, async user => {
     const g = ++generation;
 
     authorized = false;
+    clearControl();
 
     $('adminPanel').hidden = true;
     $('loginScreen').hidden = false;
@@ -452,6 +454,7 @@ onAuthStateChanged(auth, async user => {
 
         refresh();
         privateData(g);
+        loadControl();
 
     } catch (e) {
 
