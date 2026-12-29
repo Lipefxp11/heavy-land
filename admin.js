@@ -1,153 +1,16 @@
 'use strict';
-
-const api = 'https://raw.githubusercontent.com/Lipefxp11/heavy-land/main/stats.json';
-
-const $ = id => document.getElementById(id);
-const fmt = n => n.toLocaleString('pt-BR');
-
-let busy = false;
-let last = null;
-
-function summarize(releases) {
-    return releases.filter(r => !r.draft).map(r => {
-        let android = 0;
-        let pc = 0;
-
-        for (const a of r.assets || []) {
-            const name = a.name.toLowerCase();
-            const count = Number(a.download_count) || 0;
-
-            if (name.endsWith('.apk')) {
-                android += count;
-            } else if (
-                /(?:^|[-_.])pc(?:[-_.]|$)/.test(name) &&
-                name.endsWith('.zip')
-            ) {
-                pc += count;
-            }
-        }
-
-        return {
-            tag: r.tag_name,
-            android,
-            pc
-        };
-    });
-}
-
-async function refresh() {
-    if (busy) return;
-
-    busy = true;
-    $('refresh').disabled = true;
-    $('status').textContent = 'Atualizando estatísticas...';
-
-    try {
-        const response = await fetch(
-            api + '?t=' + Date.now(),
-            { cache: 'no-store' }
-        );
-
-        if (!response.ok) {
-            throw new Error('HTTP ' + response.status);
-        }
-
-        const releases = await response.json();
-
-        if (!Array.isArray(releases)) {
-            throw new Error('Dados inválidos');
-        }
-
-        const rows = summarize(releases);
-
-        const android = rows.reduce(
-            (sum, r) => sum + r.android, 0
-        );
-
-        const pc = rows.reduce(
-            (sum, r) => sum + r.pc, 0
-        );
-
-        const total = android + pc;
-
-        $('total').textContent = fmt(total);
-        $('android').textContent = fmt(android);
-        $('pc').textContent = fmt(pc);
-        $('versions').textContent = fmt(rows.length);
-
-        const ap = total ? android / total * 100 : 0;
-        const pp = total ? pc / total * 100 : 0;
-
-        $('androidbar').style.width = ap + '%';
-        $('pcbar').style.width = pp + '%';
-
-        $('apct').textContent = ap.toFixed(1) + '%';
-        $('ppct').textContent = pp.toFixed(1) + '%';
-
-        $('bar').setAttribute(
-            'aria-label',
-            `Android ${ap.toFixed(1)}%, PC ${pp.toFixed(1)}%`
-        );
-
-        $('rows').replaceChildren();
-
-        for (const r of rows) {
-            const tr = document.createElement('tr');
-
-            const values = [
-                r.tag,
-                fmt(r.android),
-                fmt(r.pc),
-                fmt(r.android + r.pc)
-            ];
-
-            for (const value of values) {
-                const td = document.createElement('td');
-                td.textContent = value;
-                tr.appendChild(td);
-            }
-
-            $('rows').appendChild(tr);
-        }
-
-        if (!rows.length) {
-            const tr = document.createElement('tr');
-            const td = document.createElement('td');
-
-            td.colSpan = 4;
-            td.textContent = 'Nenhuma versão publicada.';
-
-            tr.appendChild(td);
-            $('rows').appendChild(tr);
-        }
-
-        last = new Date().toLocaleString('pt-BR');
-
-        $('status').textContent =
-            'Conectado • GitHub Actions | Consulta: ' + last;
-
-    } catch (error) {
-
-        $('status').textContent =
-            'Falha temporária: ' + error.message +
-            (last
-                ? ' | Última consulta válida: ' + last
-                : ' | Nenhum dado confirmado.');
-
-        console.error('HEAVY LAND:', error);
-
-    } finally {
-        busy = false;
-        $('refresh').disabled = false;
-    }
-}
-
-$('refresh').addEventListener('click', refresh);
-
-refresh();
-
-setInterval(() => {
-    if (!document.hidden) {
-        refresh();
-    }
-}, 60000);
+const api='https://raw.githubusercontent.com/Lipefxp11/heavy-land/main/stats.json';
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('pt-BR');
+let busy=false,last=null;
+function summarize(releases){return releases.filter(r=>!r.draft).map(r=>{let android=0,pc=0;for(const a of r.assets||[]){const n=a.name.toLowerCase(),count=Number(a.download_count)||0;if(n.endsWith('.apk'))android+=count;else if(/(?:^|[-_.])pc(?:[-_.]|$)/.test(n)&&n.endsWith('.zip'))pc+=count;}return {tag:r.tag_name,android,pc};});}
+async function refresh(){if(busy)return;busy=true;$('refresh').disabled=true;$('status').textContent='Consultando GitHub…';try{const res=await fetch(api+'?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const releases=await res.json();if(!Array.isArray(releases))throw Error('Dados inválidos');const rows=summarize(releases),a=rows.reduce((s,r)=>s+r.android,0),p=rows.reduce((s,r)=>s+r.pc,0),t=a+p;for(const [id,n] of Object.entries({total:t,android:a,pc:p,versions:rows.length}))$(id).textContent=fmt(n);const ap=t?a/t*100:0,pp=t?p/t*100:0;$('androidbar').style.width=ap+'%';$('pcbar').style.width=pp+'%';$('apct').textContent=ap.toFixed(1)+'%';$('ppct').textContent=pp.toFixed(1)+'%';$('bar').setAttribute('aria-label',`Android ${ap.toFixed(1)}%, PC ${pp.toFixed(1)}%`);$('rows').replaceChildren();for(const r of rows){const tr=document.createElement('tr');for(const v of [r.tag,fmt(r.android),fmt(r.pc),fmt(r.android+r.pc)]){const td=document.createElement('td');td.textContent=v;tr.append(td);}$('rows').append(tr);}if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='Nenhuma versão publicada.';tr.append(td);$('rows').append(tr);}last=new Date().toLocaleString('pt-BR');$('status').textContent='Dados consultados em '+last+' • GitHub Releases';}catch(e){$('status').textContent='Não foi possível consultar o GitHub. '+(last?'Últimos dados mantidos: '+last:'Nenhum dado confirmado.')+' Tente novamente mais tarde.';}finally{busy=false;$('refresh').disabled=false;}}
+$('refresh').addEventListener('click',refresh);setInterval(()=>{if(!document.hidden&&!$('adminPanel').hidden)refresh()},60000);
+import {auth,db} from './firebase.js';
+import {onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {collection,getDocs,query,limit,deleteDoc,doc} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+let generation=0;
+async function privateData(g){for(const [name,list,status] of [['players','playersList','playersStatus'],['reports','reportsList','reportsStatus']]){try{const snap=await getDocs(query(collection(db,name),limit(100)));if(g!==generation)return;$(list).replaceChildren();$(status).textContent=snap.size+' registros exibidos (limite 100).';for(const item of snap.docs){const d=item.data(),el=document.createElement(name==='players'?'li':'article');el.textContent=name==='players'?d.nickname:(d.type+': '+d.message);if(name==='reports'){const b=document.createElement('button');b.textContent='Excluir reporte';b.onclick=async()=>{if(!confirm('Excluir este reporte?'))return;try{await deleteDoc(doc(db,'reports',item.id));el.remove();}catch(e){$(status).textContent='Não foi possível excluir.';}};el.append(b);}$(list).append(el);}}catch(e){if(g===generation)$(status).textContent='Acesso negado ou conexão indisponível.';}}}
+$('loginForm').onsubmit=async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$('email').value,$('password').value);$('password').value='';}catch(e){$('loginStatus').textContent='Não foi possível entrar. Confira os dados.';}};
+$('logout').onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async user=>{const g=++generation;$('adminPanel').hidden=true;$('loginScreen').hidden=false;$('playersList').replaceChildren();$('reportsList').replaceChildren();if(!user)return;try{await getDocs(query(collection(db,'reports'),limit(1)));if(g!==generation)return;$('loginScreen').hidden=true;$('adminPanel').hidden=false;refresh();privateData(g);}catch(e){if(g!==generation)return;await signOut(auth);$('loginStatus').textContent='Conta sem autorização administrativa ou conexão indisponível.';}});
+$('refresh').addEventListener('click',()=>privateData(generation));

@@ -1,4 +1,5 @@
-HEAVY LAND 6.2 — atualização do site e Developer Console
-Extraia o ZIP. Envie os arquivos HTML, CSS e JS para a raiz do repositório Lipefxp11/heavy-land, substituindo os anteriores. A pasta assets já existente pode ser mantida se estiver completa; este pacote inclui as imagens originais. Não é necessário enviar APK/ZIP novamente: os links apontam para GitHub Releases v6.2.
-Painel: https://lipefxp11.github.io/heavy-land/admin.html (se GitHub Pages estiver configurado no endereço padrão).
-O painel é público, não possui login e consulta a API pública do GitHub. Não contém tokens. A API tem limites de consultas. Não mede instalações ou jogadores únicos. Não há telemetria do APK.
+HEAVY LAND — Console 3.0
+Extraia o ZIP e envie os arquivos para a raiz do repositório main, substituindo os existentes. Preserve .github/workflows, stats.json e downloads existentes. Não é necessário reenviar APK ou PC.
+O Firebase deve manter as regras restritivas já configuradas: reports com criação autenticada e leitura/exclusão administrativa; players com nickname próprio e leitura administrativa; demais acessos negados. Confira o UID administrador no console. O painel testa autorização de leitura de reports antes de exibir dados. Não publique regras abertas.
+Confira firebase.js com a configuração Web original do console (transcrita da captura). Se divergir, mantenha a configuração original com exports auth e db.
+Teste login administrador, login comum (deve ser negado no painel), cadastro voluntário e envio de reporte. Dados online e sessões ainda dependem do código do jogo. Não há identificação de quem baixou pelo GitHub. A atualização das estatísticas depende do workflow existente.
