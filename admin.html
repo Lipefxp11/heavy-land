@@ -1,53 +1,136 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
 
-    <title>Developer Console | Heavy Land</title>
+    <title>Developer Console 3.0 | HEAVY LAND</title>
 
     <link rel="icon" href="assets/logo.svg">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="admin.css?v=4">
 
-    <script defer src="admin.js?v=3"></script>
+    <style>
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+
+    <script type="module" src="admin.js?v=4"></script>
 </head>
 
 <body>
 
-    <header>
-        <a class="brand" href="index.html">
-            <img src="assets/logo.svg" alt="">
-            HEAVY<span>LAND</span>
+<header>
+    <a class="brand" href="index.html">
+        <img src="assets/logo.svg" alt="">
+        HEAVY<span>LAND</span>
+    </a>
+
+    <nav>
+        <a href="index.html">Site oficial</a>
+        <a href="https://github.com/Lipefxp11/heavy-land/releases">
+            Releases
         </a>
+    </nav>
+</header>
 
-        <nav>
-            <a href="index.html">Site oficial</a>
-            <a href="https://github.com/Lipefxp11/heavy-land/releases">
-                GitHub Releases ↗
-            </a>
-        </nav>
-    </header>
+<main class="dashboard">
 
-    <main class="dashboard">
+    <!-- LOGIN ADMINISTRATIVO -->
 
-        <div class="dashhead">
-            <div>
-                <div class="eyebrow">
-                    DEVELOPER CONSOLE / 02
-                </div>
+    <section id="loginScreen" class="login-screen">
 
-                <h1>Estatísticas</h1>
+        <div class="login-card">
 
-                <p>
-                    Distribuição oficial • GitHub Actions
-                </p>
+            <div class="eyebrow">
+                HEAVY LAND SECURITY
             </div>
 
-            <button id="refresh">
-                Atualizar dados
-            </button>
+            <h1>Acesso administrativo</h1>
+
+            <p>
+                Entre com sua conta autorizada
+                para acessar o Developer Console.
+            </p>
+
+            <form id="loginForm">
+
+                <label for="email">E-mail</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    autocomplete="username"
+                    placeholder="Seu e-mail"
+                    required
+                >
+
+                <label for="password">Senha</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    autocomplete="current-password"
+                    placeholder="Sua senha"
+                    required
+                >
+
+                <button type="submit" id="loginButton">
+                    Entrar no painel
+                </button>
+
+            </form>
+
+            <div id="loginStatus"
+                 role="status"
+                 aria-live="polite">
+                Aguardando autenticação.
+            </div>
+
+            <small>
+                Autenticação protegida pelo Firebase.
+            </small>
+
+        </div>
+
+    </section>
+
+    <!-- PAINEL ADMINISTRATIVO -->
+
+    <div id="adminPanel" hidden>
+
+        <div class="dashhead">
+
+            <div>
+
+                <div class="eyebrow">
+                    DEVELOPER CONSOLE / 03
+                </div>
+
+                <h1>Central administrativa</h1>
+
+                <p>
+                    HEAVY LAND • Gerenciamento oficial
+                </p>
+
+                <small id="adminEmail"></small>
+
+            </div>
+
+            <div class="admin-actions">
+
+                <button id="refresh">
+                    Atualizar dados
+                </button>
+
+                <button id="logout">
+                    Sair da conta
+                </button>
+
+            </div>
+
         </div>
 
         <div class="status"
@@ -55,37 +138,77 @@
              role="status"
              aria-live="polite">
 
-            Carregando estatísticas oficiais...
+            Aguardando conexão...
 
         </div>
+
+        <!-- ESTATÍSTICAS -->
 
         <div class="metrics">
 
             <article>
                 <span>Total de downloads</span>
                 <strong id="total">—</strong>
-                <small>Todas as versões publicadas</small>
+                <small>GitHub Releases</small>
             </article>
 
             <article>
                 <span>Android</span>
                 <strong id="android">—</strong>
-                <small>Downloads oficiais do APK</small>
+                <small>Downloads do APK</small>
             </article>
 
             <article>
                 <span>Computador</span>
                 <strong id="pc">—</strong>
-                <small>Downloads oficiais para PC</small>
+                <small>Downloads para PC</small>
             </article>
 
             <article>
-                <span>Versões</span>
+                <span>Versões publicadas</span>
                 <strong id="versions">—</strong>
-                <small>Publicações disponíveis</small>
+                <small>Atualizações oficiais</small>
+            </article>
+
+            <article>
+                <span>Jogadores cadastrados</span>
+                <strong id="registeredPlayers">—</strong>
+                <small>Perfis registrados</small>
+            </article>
+
+            <article>
+                <span>Jogadores online</span>
+                <strong id="onlinePlayers">—</strong>
+                <small>Aguardando integração</small>
+            </article>
+
+            <article>
+                <span>Reportes recebidos</span>
+                <strong id="totalReports">—</strong>
+                <small>Central de suporte</small>
+            </article>
+
+            <article>
+                <span>Sessões de jogo</span>
+                <strong id="totalSessions">—</strong>
+                <small>Aguardando integração</small>
+            </article>
+
+            <article>
+                <span>Erros registrados</span>
+                <strong id="totalErrors">—</strong>
+                <small>Aguardando integração</small>
+            </article>
+
+            <article>
+                <span>Instalações</span>
+                <strong id="installations">—</strong>
+                <small>Aguardando integração</small>
             </article>
 
         </div>
+
+        <!-- DISTRIBUIÇÃO -->
 
         <section class="dashpanel">
 
@@ -102,17 +225,27 @@
             </div>
 
             <div class="legend">
-                <span>Android <b id="apct">—</b></span>
-                <span>PC <b id="ppct">—</b></span>
+
+                <span>
+                    Android <b id="apct">—</b>
+                </span>
+
+                <span>
+                    PC <b id="ppct">—</b>
+                </span>
+
             </div>
 
         </section>
+
+        <!-- DOWNLOADS POR VERSÃO -->
 
         <section class="dashpanel">
 
             <h2>Downloads por versão</h2>
 
             <div class="tablewrap">
+
                 <table>
 
                     <thead>
@@ -127,85 +260,171 @@
                     <tbody id="rows">
                         <tr>
                             <td colspan="4">
-                                Aguardando dados oficiais.
+                                Aguardando dados.
                             </td>
                         </tr>
                     </tbody>
 
                 </table>
+
             </div>
 
         </section>
 
+        <!-- JOGADORES -->
+
         <section class="dashpanel">
 
-            <h2>Infraestrutura de distribuição</h2>
+            <h2>Jogadores cadastrados</h2>
 
             <p>
-                Coleta automatizada pelo GitHub Actions.
-                As estatísticas são armazenadas no arquivo
-                stats.json, sem consultas diretas à API
-                de Releases pelo navegador.
+                Perfis cadastrados voluntariamente
+                pelos jogadores.
             </p>
 
-            <p>
-                Coleta programada a cada 5 minutos,
-                sujeita à disponibilidade do GitHub.
-            </p>
+            <div class="tablewrap">
 
-            <p>
-                <a href="https://github.com/Lipefxp11/heavy-land/actions/workflows/update-stats.yml">
-                    Acompanhar automação ↗
-                </a>
-            </p>
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Nickname</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="playersRows">
+                        <tr>
+                            <td>Aguardando conexão.</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
 
         </section>
+
+        <!-- REPORTES -->
+
+        <section class="dashpanel">
+
+            <h2>Central de reportes</h2>
+
+            <p>
+                Gerencie os bugs e sugestões enviados
+                pela comunidade.
+            </p>
+
+            <div id="reportsList">
+                Aguardando conexão com o Firebase.
+            </div>
+
+        </section>
+
+        <!-- MONITORAMENTO -->
 
         <section class="dashpanel">
 
             <h2>Monitoramento do jogo</h2>
 
-            <p>
-                Jogadores online, instalações, sessões,
-                desempenho e relatórios de erros ainda
-                aguardam integração com o código-fonte
-                do HEAVY LAND.
-            </p>
+            <div class="server-info">
 
-            <p>
-                Multiplayer em fase beta e desenvolvimento.
-            </p>
+                <p>
+                    <strong>Multiplayer:</strong>
+                    Beta experimental
+                </p>
+
+                <p>
+                    <strong>Android:</strong>
+                    Telemetria pendente
+                </p>
+
+                <p>
+                    <strong>PC:</strong>
+                    Telemetria pendente
+                </p>
+
+                <p>
+                    <strong>Jogadores online:</strong>
+                    Aguardando integração
+                </p>
+
+                <p>
+                    <strong>Servidor multiplayer:</strong>
+                    Status não monitorado
+                </p>
+
+            </div>
 
         </section>
+
+        <!-- INFRAESTRUTURA -->
 
         <section class="dashpanel">
 
-            <h2>Informações sobre os dados</h2>
+            <h2>Infraestrutura</h2>
 
             <p>
-                Os números representam downloads registrados
-                pelo GitHub Releases, não necessariamente
-                jogadores únicos ou instalações concluídas.
+                Autenticação: Firebase Authentication
             </p>
 
             <p>
-                Downloads realizados fora das Releases
-                não são contabilizados.
+                Banco de dados: Cloud Firestore
             </p>
 
             <p>
-                Painel público de estatísticas,
-                sem autenticação administrativa.
+                Hospedagem: GitHub Pages
+            </p>
+
+            <p>
+                Distribuição: GitHub Releases
+            </p>
+
+            <p>
+                Estatísticas: GitHub Actions
+            </p>
+
+            <a href="https://github.com/Lipefxp11/heavy-land/actions">
+                Acompanhar automações
+            </a>
+
+        </section>
+
+        <!-- PRIVACIDADE -->
+
+        <section class="dashpanel">
+
+            <h2>Segurança e privacidade</h2>
+
+            <p>
+                Os downloads registrados pelo GitHub
+                não representam necessariamente
+                jogadores únicos ou instalações.
+            </p>
+
+            <p>
+                Informações privadas dos jogadores
+                devem ser protegidas pelas regras
+                de segurança do Firestore.
+            </p>
+
+            <p>
+                Dados de utilização do jogo somente
+                serão coletados após a integração
+                e os avisos de privacidade adequados.
             </p>
 
         </section>
 
-    </main>
+    </div>
 
-    <footer>
-        HEAVY LAND © 2026 • Developer Console 2.0
-        • Consulta automática a cada 60 segundos.
-    </footer>
+</main>
+
+<footer>
+    HEAVY LAND © 2026
+    • Developer Console 3.0
+    • Administração oficial
+</footer>
 
 </body>
 </html>
