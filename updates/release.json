@@ -1,23 +1,23 @@
 {
   "schema": 1,
-  "version": "6.5.0",
-  "tag": "v6.5.0",
-  "build": 39,
+  "version": "6.5.1",
+  "tag": "v6.5.1",
+  "build": 40,
   "mandatory": true,
-  "changelog": "HEAVYLAND 6.5.0 — Obras sem fronteiras\n• Versão para navegador com a mesma base 3D, destinada também ao Safari no iOS, após publicação do site.\n• Perfil conectado opcional e presença por sessão; sem envio de senha local, modelo do aparelho ou progresso.\n• Apelido conectado separado e administrável no console.\n• Atualização Android sobre a instalação original, com a mesma assinatura.\n• Salas por código mantidas; internet depende do servidor WSS oficial.",
+  "changelog": "HEAVYLAND 6.5.1 — Presença automática\n• Contador anônimo de sessões ativas durante partidas, sem cadastro adicional.\n• A central mostra o total recente sem listar identificadores; o perfil vinculado continua opcional.\n• Sem envio de nome civil, senha, progresso, modelo do aparelho ou localizacao.\n• Atualização assinada sobre a instalação original, com saves preservados.\n• Multiplayer pela internet ainda depende do servidor WSS oficial.",
   "android": {
-    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.5.0/HEAVYLAND.apk",
-    "bytes": 22719465,
-    "sha256": "0cb6f35c868c0a8992c6ca37f76a9ec6f29b45c376e542c9004af28e169e382e"
+    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.5.1/HEAVYLAND.apk",
+    "bytes": 22720473,
+    "sha256": "b595792c57c67d72e9f64b393d8d7c0f2d4958cdacf923ceb466285a6c0a6617"
   },
   "pc": {
-    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.5.0/HEAVYLAND-PC.zip",
-    "bytes": 28645354,
-    "sha256": "b0ae787432e3c758a2b18c3b565e1a252dd19e9134dedb56f82bac53a8a3c815"
+    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.5.1/HEAVYLAND-PC.zip",
+    "bytes": 28643491,
+    "sha256": "7fd6c7f5de2bbb946e38ad43290c5514c32e7d8a821a7832c12fb759c21d4765"
   },
   "web": {
-    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.5.0/HEAVYLAND-WEB.zip",
-    "bytes": 14420410,
-    "sha256": "a429935b4ebff741b0d14ad4940aa683cbee550b58e89d30f59fa5ad40762b68"
+    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.5.1/HEAVYLAND-WEB.zip",
+    "bytes": 14421047,
+    "sha256": "9736f7c1da516ea1fc93fcc111da88234bd5b6e9f33e721b12ed0364f60bde50"
   }
 }
