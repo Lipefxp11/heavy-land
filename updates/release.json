@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "version": "6.3.2",
+  "tag": "v6.3.2",
+  "build": 37,
+  "mandatory": true,
+  "changelog": "HEAVYLAND 6.3.2 — Primeira obra\n• Permissão de avisos gerenciada pelo Android, sem botão interno.\n• Nova interface de manutenção e atualização, com versões, novidades e tamanho do pacote.\n• O instalador tenta retomar downloads interrompidos; verifica tamanho, SHA-256 e assinatura.\n• Novos mundos offline começam com o veículo inicial preparado na loja e guia da primeira carga.\n• Menos repetição de dicas e pausa do processamento com a página oculta.\n• Multiplayer continua em beta; motor gráfico e dados salvos preservados.",
+  "android": {
+    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.3.2/HEAVYLAND.apk",
+    "bytes": 22711705,
+    "sha256": "ea4ad2f0f63128fc81a6c86329594f4373fab6335a3aed467d9ba73170eff436"
+  },
+  "pc": {
+    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.3.2/HEAVYLAND-PC.zip",
+    "bytes": 28628995,
+    "sha256": "acdac35cc9f667b774f276ca69b3b09fa1cba9ac0a0f74384ba0613e58645208"
+  }
+}
