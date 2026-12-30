@@ -1,9 +1,9 @@
 import {db} from './firebase.js';
 import {collection,query,where,orderBy,limit,startAfter,getDocs,getCountFromServer,Timestamp,doc,updateDoc} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-const $=id=>document.getElementById(id), coll=collection(db,'gameProfiles');
+const $=id=>document.getElementById(id), coll=collection(db,'gameProfiles'), activity=collection(db,'gamePresence');
 const valid=s=>typeof s==='string'&&/^[A-Za-zÀ-ÖØ-öø-ÿ0-9 _.\-]{2,26}$/.test(s);
 let generation=0, authorized=false, cursor=null, busy=false, timer;
-const clear=()=>{for(const id of ['gameOnline','gameProfilesCount'])$(id).textContent='—';$('gameRows').replaceChildren();$('gameStatus').textContent='Aguardando autorização.';$('gameMore').disabled=true};
+const clear=()=>{for(const id of ['gameOnline','gameProfilesCount'])$(id).textContent='—';$('gameRows').replaceChildren();$('gameStatus').textContent='Aguardando autorização.';$('activityStatus').textContent='Aguardando autorização.';$('gameMore').disabled=true};
 export function clearGameAdmin(){generation++;authorized=false;busy=false;cursor=null;clearTimeout(timer);clear()}
 const current=g=>authorized&&g===generation;
 const platforms={android:'Android',ios:'iOS / navegador',web:'Navegador',pc:'PC'};
@@ -30,10 +30,11 @@ function render(item,g){
  actions.append(edit);return tr;
 }
 async function counts(g){
- try{
-  const [online,total]=await Promise.all([getCountFromServer(query(coll,where('lastPlayed','>=',Timestamp.fromMillis(Date.now()-120000)))),getCountFromServer(coll)]);
-  if(current(g)){$('gameOnline').textContent=online.data().count.toLocaleString('pt-BR');$('gameProfilesCount').textContent=total.data().count.toLocaleString('pt-BR')}
- }catch{if(current(g)){ $('gameOnline').textContent=$('gameProfilesCount').textContent='—';$('gameStatus').textContent='Presença ainda indisponível. Confira Anonymous Auth e as regras gameProfiles.'}}
+ const [online,total]=await Promise.allSettled([getCountFromServer(query(activity,where('lastPlayed','>=',Timestamp.fromMillis(Date.now()-120000)))),getCountFromServer(coll)]);
+ if(!current(g))return;
+ $('gameOnline').textContent=online.status==='fulfilled'?online.value.data().count.toLocaleString('pt-BR'):'—';
+ $('activityStatus').textContent=online.status==='fulfilled'?'Sessões recentes · consulta às '+new Date().toLocaleTimeString('pt-BR'):'Contador indisponível · publique as regras gamePresence.';
+ $('gameProfilesCount').textContent=total.status==='fulfilled'?total.value.data().count.toLocaleString('pt-BR'):'—';
 }
 export async function refreshGameAdmin(more=false){
  if(!authorized||busy||more&&!cursor)return;
@@ -48,7 +49,7 @@ export async function refreshGameAdmin(more=false){
   $('gameMore').disabled=!cursor;
   $('gameStatus').textContent=$('gameRows').children.length+' perfis exibidos. Consulta às '+new Date().toLocaleTimeString('pt-BR')+'.';
   if(!more)await counts(g);
- }catch{if(current(g)){$('gameStatus').textContent='Perfis conectados indisponíveis. Publique as regras gameProfiles no Firestore.';$('gameOnline').textContent=$('gameProfilesCount').textContent='—'}}
+ }catch{if(current(g)){$('gameStatus').textContent='Perfis conectados indisponíveis. Publique as regras gameProfiles no Firestore.';$('gameProfilesCount').textContent='—';if(!more)await counts(g)}}
  finally{if(current(g)){busy=false;$('gameReload').disabled=false}}
 }
 export function loadGameAdmin(){

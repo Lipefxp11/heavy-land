@@ -42,3 +42,28 @@ match /gameProfiles/{uid} {
 ```
 
 O painel lista perfis conectados, não contas de login local nem usuários da coleção players. A edição de apelido conectado não altera senhas, login, inventário ou progresso. Não há leitura pública dos documentos. A estimativa de ativos usa lastPlayed dos últimos 120 segundos, contado no servidor Firestore; o cliente envia apenas se estiver em jogo com a aba em primeiro plano, a cada 60 s. Perfis que não consentiram, versões anteriores e partidas offline não entram na contagem. Não é um sistema antifraude ou uma contagem de pessoas únicas. O admin deve acessar só os dados necessários, não publicar apelidos ou identificadores, e respeitar pedidos de remoção. Revisar retenção de perfis inativos periodicamente.
+
+
+## 6.5.1 — Contagem automática e anônima
+
+Mantenha as regras anteriores e insira este bloco dentro de `match /databases/{database}/documents`. O contador só escreve o horário do servidor em um documento por sessão anônima, sem vincular apelidos, perfil local, senha, dispositivo, IP ou progresso. O console consulta somente o total recente (120 s) e não lista identificadores. As sessões encerradas saem do total por idade; faça limpeza periódica dos documentos inativos, sem excluir perfis conectados. O contador não é antifraude, não é contagem de pessoas únicas e não inclui clientes offline ou versões antigas. Nenhuma alteração de regras deve ser publicada sem revisão e teste no Firebase.
+
+```text
+match /gamePresence/{uid} {
+  function ownSession() {
+    return request.auth != null
+      && request.auth.uid == uid
+      && request.auth.token.firebase.sign_in_provider == 'anonymous';
+  }
+  function timestampOnly() {
+    return request.resource.data.keys().hasAll(['lastPlayed'])
+      && request.resource.data.keys().hasOnly(['lastPlayed'])
+      && request.resource.data.lastPlayed == request.time;
+  }
+  allow read: if isAdmin();
+  allow create: if ownSession() && timestampOnly();
+  allow update: if ownSession() && timestampOnly()
+    && request.time >= resource.data.lastPlayed + duration.value(45, 's');
+  allow delete: if isAdmin() || ownSession();
+}
+```
