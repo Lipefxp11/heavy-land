@@ -1,9 +1,109 @@
 import {db} from './firebase.js';
 import {doc,onSnapshot} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import {normalize} from './control-model.js';
+import {parseRelease,releaseUrl,platformAvailable,pageBlocked,summarizeStats,fetchJson,size,number} from './release-model.js?v=6321';
 const notice=document.getElementById('publicNotice');
+const main=document.querySelector('main');
 const page=location.pathname.split('/').pop()||'index.html';
-const original=new Map();
-function platform(a){const h=original.get(a)||a.getAttribute('href')||'';if(/android\.html|\.apk(?:$|\?)/i.test(h))return 'android';if(/pc\.html|PC\.zip(?:$|\?)/i.test(h))return 'pc';if(/online\.html/i.test(h))return 'multiplayer';return '';}
-function render(data){const c=normalize(data);const blocked=c.siteMaintenance||(page==='android.html'&&c.androidMaintenance)||(page==='pc.html'&&c.pcMaintenance)||(page==='online.html'&&c.multiplayerMaintenance);notice.replaceChildren();const lines=[];if(blocked)lines.push('Manutenção: '+c.maintenanceMessage);if(c.announcement)lines.push(c.announcement);if(c.changelog)lines.push('Versão anunciada '+c.version+': '+c.changelog);for(const line of lines){const p=document.createElement('p');p.textContent=line;notice.append(p);}notice.hidden=!lines.length;const main=document.querySelector('main');if(main&&page!=='report.html')main.hidden=blocked;for(const a of document.querySelectorAll('a[href],a[data-control-disabled]')){const p=platform(a);if(!p)continue;const disabled=c.siteMaintenance||(p==='android'&&(c.androidMaintenance||!c.androidEnabled))||(p==='pc'&&(c.pcMaintenance||!c.pcEnabled))||(p==='multiplayer'&&c.multiplayerMaintenance);if(disabled&&!original.has(a)){original.set(a,a.getAttribute('href'));a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.dataset.controlDisabled='1';a.title='Temporariamente indisponível';}else if(!disabled&&original.has(a)){a.setAttribute('href',original.get(a));original.delete(a);a.removeAttribute('aria-disabled');delete a.dataset.controlDisabled;a.removeAttribute('title');}}}
-onSnapshot(doc(db,'publicConfig','live'),snap=>render(snap.data()),()=>{notice.hidden=false;notice.textContent='Status dos serviços temporariamente indisponível.';});
+const all=s=>Array.from(document.querySelectorAll(s));
+const navLinks=all('a[href]').map(el=>{
+ const href=el.getAttribute('href');
+ const p=/^android\.html(?:[?#]|$)/i.test(href)?'android':/^pc\.html(?:[?#]|$)/i.test(href)?'pc':/^online\.html(?:[?#]|$)/i.test(href)?'multiplayer':null;
+ return {el,href,p};
+}).filter(x=>x.p);
+const downloads=all('[data-release-platform]');
+const releaseLinks=all('[data-release-link]');
+let config=null,release=null,stats=null,controlMessage='Verificando disponibilidade dos serviços…',releaseMessage='Consultando a versão oficial…',statsMessage='Consultando estatísticas…',busy=false;
+function put(selector,value){for(const el of all(selector))el.textContent=value;}
+function setLink(el,href,reason='Temporariamente indisponível'){
+ if(href){el.setAttribute('href',href);el.removeAttribute('aria-disabled');delete el.dataset.controlDisabled;el.removeAttribute('title');el.removeAttribute('tabindex');}
+ else {el.removeAttribute('href');el.setAttribute('aria-disabled','true');el.dataset.controlDisabled='1';el.title=reason;el.tabIndex=-1;}
+}
+function availability(p){
+ if(!config)return 'Verificando disponibilidade';
+ if(!platformAvailable(config,p))return 'Temporariamente indisponível';
+ if(p!=='multiplayer'&&!release)return 'Aguardando versão oficial';
+ return p==='multiplayer'?'Beta • rede local':'Download disponível';
+}
+function render(){
+ const blocked=pageBlocked(config,page);
+ if(main&&page!=='report.html')main.hidden=blocked;
+ const lines=[];
+ if(!config)lines.push(controlMessage);
+ else {
+  if(blocked)lines.push('Manutenção: '+config.maintenanceMessage);
+  if(config.announcement)lines.push(config.announcement);
+  if(config.changelog)lines.push('Comunicado da equipe ('+config.version+'): '+config.changelog);
+ }
+ const messages=lines.map(line=>{const p=document.createElement('p');p.textContent=line;return p;});
+ if(blocked&&page!=='report.html'){
+  const heading=document.createElement('h2');heading.textContent=config?'Serviço em manutenção':'Verificando serviços';
+  messages.unshift(heading);
+  notice.setAttribute('data-service-blocked','1');
+ }else notice.removeAttribute('data-service-blocked');
+ notice.replaceChildren(...messages);
+ notice.hidden=!lines.length;
+ for(const {el,href,p} of navLinks)setLink(el,platformAvailable(config,p)?href:null,availability(p));
+ for(const el of downloads){
+  const p=el.dataset.releasePlatform;
+  const a=release?.[p];
+  const label=p==='android'?'APK Android':'ZIP para PC';
+  el.textContent=a?'Baixar '+label+' · '+release.version+' · '+size(a.bytes):'Baixar '+label;
+  setLink(el,a&&platformAvailable(config,p)?a.url:null,availability(p));
+ }
+ for(const el of releaseLinks)setLink(el,release&&platformAvailable(config,'android')&&platformAvailable(config,'pc')?releaseUrl(release):null);
+ for(const p of ['android','pc','multiplayer']){
+  put('[data-platform-status="'+p+'"]',availability(p));
+  put('[data-release-size="'+p+'"]',release?.[p]?size(release[p].bytes):'—');
+ }
+ put('[data-release-version]',release?.version||'—');
+ put('[data-release-build]',release?number(release.build):'—');
+ put('[data-release-mode]',release?(release.mandatory?'Atualização obrigatória':'Atualização disponível'):'Aguardando publicação');
+ put('[data-release-notes]',release?.changelog||releaseMessage);
+ put('[data-release-status]',release?releaseMessage:'Versão oficial indisponível até a consulta ser concluída.');
+ for(const el of all('[data-release-title]'))if(release)document.title=el.dataset.releaseTitle+' | Heavy Land '+release.version;
+ if(stats){
+  const count=stats.reduce((sum,r)=>sum+r.total,0);
+  put('[data-release-total]',number(count));
+  const active=release&&stats.find(r=>r.tag===release.tag);
+  put('[data-current-downloads]',active?number(active.total):'Aguardando sincronização');
+  const rows=all('[data-release-history]');
+  for(const body of rows){
+   const nodes=stats.map(r=>{
+    const tr=document.createElement('tr');
+    const d=new Date(r.date);
+    for(const v of [r.tag,Number.isNaN(d.valueOf())?'—':d.toLocaleDateString('pt-BR',{timeZone:'America/Recife'}),number(r.android),number(r.pc),number(r.total)]){
+     const td=document.createElement('td');td.textContent=v;tr.append(td);
+    }
+    return tr;
+   });
+   if(!nodes.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='Nenhuma publicação encontrada.';tr.append(td);nodes.push(tr);}
+   body.replaceChildren(...nodes);
+  }
+ }
+ put('[data-stats-status]',statsMessage+(stats&&release&&!stats.some(r=>r.tag===release.tag)?' A versão atual ainda aguarda sincronização.':''));
+}
+async function refresh(){
+ if(busy||page==='report.html')return;
+ busy=true;
+ await Promise.all([
+  (async()=>{try{const next=parseRelease(await fetchJson('updates/release.json'));if(release&&(next.build<release.build||(next.build===release.build&&JSON.stringify(next)!==JSON.stringify(release))))throw Error('Manifesto divergente');release=next;releaseMessage='Manifesto oficial · consultado às '+new Date().toLocaleTimeString('pt-BR');}catch(_){release=null;releaseMessage='Não foi possível confirmar a versão oficial. Tente novamente.';}render();})(),
+  (async()=>{try{stats=summarizeStats(await fetchJson('stats.json'));statsMessage='Contadores registrados pelo GitHub Releases; não representam pessoas únicas.';}catch(_){statsMessage=stats?'Consulta indisponível. Últimos dados mantidos.':'Contadores temporariamente indisponíveis.';}render();})()
+ ]);
+ busy=false;
+}
+render();
+const valid=data=>data&&['siteMaintenance','androidMaintenance','pcMaintenance','multiplayerMaintenance','androidEnabled','pcEnabled'].every(k=>typeof data[k]==='boolean');
+onSnapshot(doc(db,'publicConfig','live'),{includeMetadataChanges:true},snap=>{
+ const data=snap.data();
+ if(!snap.exists()||snap.metadata.fromCache||!valid(data)){
+  config=null;controlMessage='Não foi possível confirmar a disponibilidade dos serviços. Tente novamente em instantes.';
+ }else{config=normalize(data);}
+ render();
+},()=>{config=null;controlMessage='Status dos serviços temporariamente indisponível. Downloads bloqueados até a confirmação.';render();});
+for(const el of all('[data-refresh-release]'))el.addEventListener('click',refresh);
+window.addEventListener('offline',()=>{config=null;controlMessage='Sem conexão. Downloads indisponíveis até reconectar.';render();});
+window.addEventListener('online',refresh);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+setInterval(()=>{if(!document.hidden)refresh();},60000);
+refresh();

@@ -3,6 +3,7 @@
 
 import { loadControl, clearControl } from "./control-admin.js?v=40";
 import { auth, db } from './firebase.js';
+import {parseRelease,releaseUrl,fetchJson,size} from './release-model.js?v=6321';
 
 import {
     onAuthStateChanged,
@@ -29,6 +30,7 @@ let last = null;
 let generation = 0;
 let authorized = false;
 let signingIn = false;
+let officialRelease = null;
 
 function setText(id, value) {
     const el = $(id);
@@ -121,6 +123,32 @@ function summarize(releases) {
         });
 }
 
+async function refreshRelease(g){
+    try {
+        const r=parseRelease(await fetchJson('updates/release.json'));
+        if(g!==generation||!authorized)return;
+        officialRelease=r;
+        setText('liveVersion',r.version);
+        setText('liveBuild','Build '+r.build);
+        setText('liveApkSize',size(r.android.bytes));
+        setText('livePcSize',size(r.pc.bytes));
+        setText('liveMode',r.mandatory?'Obrigatória':'Opcional');
+        setText('liveNotes',r.changelog);
+        const link=$('liveReleaseLink');
+        link.href=releaseUrl(r);
+        link.hidden=false;
+        setText('liveReleaseStatus','Manifesto oficial confirmado • '+new Date().toLocaleString('pt-BR'));
+    } catch (_) {
+        if(g!==generation||!authorized)return;
+        officialRelease=null;
+        for(const id of ['liveVersion','liveApkSize','livePcSize','liveMode'])setText(id,'—');
+        setText('liveBuild','');setText('liveNotes','');
+        $('liveReleaseLink').hidden=true;
+        $('liveReleaseLink').removeAttribute('href');
+        setText('liveReleaseStatus','Não foi possível confirmar o manifesto oficial.');
+    }
+}
+
 async function refresh() {
 
     if (busy || !authorized) return;
@@ -128,6 +156,7 @@ async function refresh() {
     busy = true;
 
     const g = generation;
+    const releaseTask=refreshRelease(g);
 
     $('refresh').disabled = true;
 
@@ -217,11 +246,13 @@ async function refresh() {
             $('rows').append(tr);
         }
 
+        await releaseTask;
+        if(g!==generation||!authorized)return;
         last = new Date().toLocaleString('pt-BR');
 
         setText(
             'status',
-            'Atualizado em ' + last + ' • GitHub Releases'
+            'Consultado em ' + last + ' • GitHub Releases' + (officialRelease&&!rows.some(r=>r.tag===officialRelease.tag)?' • Estatísticas da nova versão aguardando sincronização.':'')
         );
 
     } catch (e) {
@@ -418,6 +449,7 @@ onAuthStateChanged(auth, async user => {
     const g = ++generation;
 
     authorized = false;
+    officialRelease = null;
     clearControl();
 
     $('adminPanel').hidden = true;

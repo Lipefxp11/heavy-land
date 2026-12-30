@@ -1,117 +1,45 @@
 [
   {
-    "url": "https://api.github.com/repos/Lipefxp11/heavy-land/releases/502664072",
-    "assets_url": "https://api.github.com/repos/Lipefxp11/heavy-land/releases/502664072/assets",
-    "upload_url": "https://uploads.github.com/repos/Lipefxp11/heavy-land/releases/502664072/assets{?name,label}",
-    "html_url": "https://github.com/Lipefxp11/heavy-land/releases/tag/v6.2",
-    "id": 502664072,
-    "author": {
-      "login": "Lipefxp11",
-      "id": 311512142,
-      "node_id": "U_kgDOEpFMTg",
-      "avatar_url": "https://avatars.githubusercontent.com/u/311512142?v=4",
-      "gravatar_id": "",
-      "url": "https://api.github.com/users/Lipefxp11",
-      "html_url": "https://github.com/Lipefxp11",
-      "followers_url": "https://api.github.com/users/Lipefxp11/followers",
-      "following_url": "https://api.github.com/users/Lipefxp11/following{/other_user}",
-      "gists_url": "https://api.github.com/users/Lipefxp11/gists{/gist_id}",
-      "starred_url": "https://api.github.com/users/Lipefxp11/starred{/owner}{/repo}",
-      "subscriptions_url": "https://api.github.com/users/Lipefxp11/subscriptions",
-      "organizations_url": "https://api.github.com/users/Lipefxp11/orgs",
-      "repos_url": "https://api.github.com/users/Lipefxp11/repos",
-      "events_url": "https://api.github.com/users/Lipefxp11/events{/privacy}",
-      "received_events_url": "https://api.github.com/users/Lipefxp11/received_events",
-      "type": "User",
-      "user_view_type": "public",
-      "site_admin": false
-    },
-    "node_id": "RE_kwDOWkLQv84d9guI",
-    "tag_name": "v6.2",
-    "target_commitish": "main",
-    "name": "HEAVY LAND 6.2 — Beta",
+    "tag_name": "v6.3.2",
+    "name": "HEAVYLAND v6.3.2",
+    "published_at": "2026-12-30T10:35:31Z",
+    "prerelease": false,
     "draft": false,
-    "immutable": false,
-    "prerelease": true,
-    "created_at": "2026-12-29T16:09:33Z",
-    "updated_at": "2026-12-29T16:18:39Z",
-    "published_at": "2026-12-29T16:18:39Z",
     "assets": [
       {
-        "url": "https://api.github.com/repos/Lipefxp11/heavy-land/releases/assets/966122916",
-        "id": 966122916,
-        "node_id": "RA_kwDOWkLQv845ld2k",
-        "name": "HEAVYLAND-6.2-PC.zip",
-        "label": null,
-        "uploader": {
-          "login": "Lipefxp11",
-          "id": 311512142,
-          "node_id": "U_kgDOEpFMTg",
-          "avatar_url": "https://avatars.githubusercontent.com/u/311512142?v=4",
-          "gravatar_id": "",
-          "url": "https://api.github.com/users/Lipefxp11",
-          "html_url": "https://github.com/Lipefxp11",
-          "followers_url": "https://api.github.com/users/Lipefxp11/followers",
-          "following_url": "https://api.github.com/users/Lipefxp11/following{/other_user}",
-          "gists_url": "https://api.github.com/users/Lipefxp11/gists{/gist_id}",
-          "starred_url": "https://api.github.com/users/Lipefxp11/starred{/owner}{/repo}",
-          "subscriptions_url": "https://api.github.com/users/Lipefxp11/subscriptions",
-          "organizations_url": "https://api.github.com/users/Lipefxp11/orgs",
-          "repos_url": "https://api.github.com/users/Lipefxp11/repos",
-          "events_url": "https://api.github.com/users/Lipefxp11/events{/privacy}",
-          "received_events_url": "https://api.github.com/users/Lipefxp11/received_events",
-          "type": "User",
-          "user_view_type": "public",
-          "site_admin": false
-        },
-        "content_type": "application/zip",
-        "state": "uploaded",
-        "size": 28758190,
-        "digest": "sha256:25a4c611c6c344afd90f9dbde65690c3a22f5b5962880e5290a4d6963048d549",
-        "download_count": 2,
-        "created_at": "2026-12-29T16:18:05Z",
-        "updated_at": "2026-12-29T16:18:12Z",
-        "browser_download_url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.2/HEAVYLAND-6.2-PC.zip"
+        "name": "HEAVYLAND-PC.zip",
+        "size": 28628995,
+        "download_count": 0
       },
       {
-        "url": "https://api.github.com/repos/Lipefxp11/heavy-land/releases/assets/966123446",
-        "id": 966123446,
-        "node_id": "RA_kwDOWkLQv845ld-2",
-        "name": "HEAVYLAND-6.2.apk",
-        "label": null,
-        "uploader": {
-          "login": "Lipefxp11",
-          "id": 311512142,
-          "node_id": "U_kgDOEpFMTg",
-          "avatar_url": "https://avatars.githubusercontent.com/u/311512142?v=4",
-          "gravatar_id": "",
-          "url": "https://api.github.com/users/Lipefxp11",
-          "html_url": "https://github.com/Lipefxp11",
-          "followers_url": "https://api.github.com/users/Lipefxp11/followers",
-          "following_url": "https://api.github.com/users/Lipefxp11/following{/other_user}",
-          "gists_url": "https://api.github.com/users/Lipefxp11/gists{/gist_id}",
-          "starred_url": "https://api.github.com/users/Lipefxp11/starred{/owner}{/repo}",
-          "subscriptions_url": "https://api.github.com/users/Lipefxp11/subscriptions",
-          "organizations_url": "https://api.github.com/users/Lipefxp11/orgs",
-          "repos_url": "https://api.github.com/users/Lipefxp11/repos",
-          "events_url": "https://api.github.com/users/Lipefxp11/events{/privacy}",
-          "received_events_url": "https://api.github.com/users/Lipefxp11/received_events",
-          "type": "User",
-          "user_view_type": "public",
-          "site_admin": false
-        },
-        "content_type": "application/vnd.android.package-archive",
-        "state": "uploaded",
-        "size": 14435139,
-        "digest": "sha256:18cbfcc6cf78653e53b077770fec7e192d2b31a7d3002246a3d970307cd6ae4d",
-        "download_count": 18,
-        "created_at": "2026-12-29T16:18:12Z",
-        "updated_at": "2026-12-29T16:18:16Z",
-        "browser_download_url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.2/HEAVYLAND-6.2.apk"
+        "name": "HEAVYLAND.apk",
+        "size": 22711705,
+        "download_count": 0
+      },
+      {
+        "name": "release.json",
+        "size": 1104,
+        "download_count": 0
       }
-    ],
-    "tarball_url": "https://api.github.com/repos/Lipefxp11/heavy-land/tarball/v6.2",
-    "zipball_url": "https://api.github.com/repos/Lipefxp11/heavy-land/zipball/v6.2",
-    "body": "HEAVY LAND 6.2 — Vale das Rochas\r\n\r\nNova versão disponível para Android e PC.\r\n\r\nNovidades\r\n\r\n- Multiplayer em fase beta.\r\n- Modo offline.\r\n- Melhorias de desempenho e jogabilidade.\r\n\r\nRequisitos Android\r\n\r\n- Android 9 ou superior.\r\n- Mínimo de 4 GB de RAM.\r\n\r\nAviso importante\r\n\r\nO jogo está em desenvolvimento. O multiplayer é experimental e poderá apresentar instabilidades.\r\n\r\nObrigado por fazer parte do HEAVY LAND!"
+    ]
+  },
+  {
+    "tag_name": "v6.2",
+    "name": "HEAVY LAND 6.2 — Beta",
+    "published_at": "2026-12-29T16:18:39Z",
+    "prerelease": true,
+    "draft": false,
+    "assets": [
+      {
+        "name": "HEAVYLAND-6.2-PC.zip",
+        "size": 28758190,
+        "download_count": 2
+      },
+      {
+        "name": "HEAVYLAND-6.2.apk",
+        "size": 14435139,
+        "download_count": 18
+      }
+    ]
   }
 ]
