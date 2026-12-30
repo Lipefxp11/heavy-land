@@ -1,5 +1,34 @@
 [
   {
+    "tag_name": "v6.5.1",
+    "name": "HEAVYLAND v6.5.1",
+    "published_at": "2026-12-30T21:33:03Z",
+    "prerelease": false,
+    "draft": false,
+    "assets": [
+      {
+        "name": "HEAVYLAND-PC.zip",
+        "size": 28643491,
+        "download_count": 0
+      },
+      {
+        "name": "HEAVYLAND-WEB.zip",
+        "size": 14421047,
+        "download_count": 0
+      },
+      {
+        "name": "HEAVYLAND.apk",
+        "size": 22720473,
+        "download_count": 0
+      },
+      {
+        "name": "release.json",
+        "size": 1227,
+        "download_count": 0
+      }
+    ]
+  },
+  {
     "tag_name": "v6.5.0",
     "name": "HEAVYLAND v6.5.0",
     "published_at": "2026-12-30T19:53:05Z",
@@ -9,22 +38,22 @@
       {
         "name": "HEAVYLAND-PC.zip",
         "size": 28645354,
-        "download_count": 0
+        "download_count": 3
       },
       {
         "name": "HEAVYLAND-WEB.zip",
         "size": 14420410,
-        "download_count": 0
+        "download_count": 2
       },
       {
         "name": "HEAVYLAND.apk",
         "size": 22719465,
-        "download_count": 0
+        "download_count": 64
       },
       {
         "name": "release.json",
         "size": 1249,
-        "download_count": 0
+        "download_count": 1
       }
     ]
   },
@@ -38,12 +67,12 @@
       {
         "name": "HEAVYLAND-PC.zip",
         "size": 28628995,
-        "download_count": 4
+        "download_count": 5
       },
       {
         "name": "HEAVYLAND.apk",
         "size": 22711705,
-        "download_count": 104
+        "download_count": 105
       },
       {
         "name": "release.json",
