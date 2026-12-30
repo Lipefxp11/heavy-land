@@ -1,0 +1,40 @@
+name: Site oficial e jogo no navegador
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['stats.json']
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: heavyland-pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v4
+        with:
+          path: .web-cache
+          key: heavyland-web-${{ hashFiles('updates/release.json') }}
+      - run: python3 tools/build-pages.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Publicar site
+        id: deployment
+        uses: actions/deploy-pages@v4

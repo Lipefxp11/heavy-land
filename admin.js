@@ -1,6 +1,7 @@
 
 'use strict';
 
+import {loadGameAdmin,clearGameAdmin,refreshGameAdmin} from './game-admin.js?v=650';
 import { loadControl, clearControl } from "./control-admin.js?v=40";
 import { auth, db } from './firebase.js';
 import {parseRelease,releaseUrl,fetchJson,size} from './release-model.js?v=6321';
@@ -451,6 +452,7 @@ onAuthStateChanged(auth, async user => {
     authorized = false;
     officialRelease = null;
     clearControl();
+    clearGameAdmin();
 
     $('adminPanel').hidden = true;
     $('loginScreen').hidden = false;
@@ -487,6 +489,7 @@ onAuthStateChanged(auth, async user => {
         refresh();
         privateData(g);
         loadControl();
+        loadGameAdmin();
 
     } catch (e) {
 
@@ -517,6 +520,7 @@ $('refresh').addEventListener('click', () => {
 
     refresh();
     privateData(generation);
+    refreshGameAdmin();
 
 });
 

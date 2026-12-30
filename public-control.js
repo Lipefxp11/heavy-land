@@ -1,19 +1,19 @@
 import {db} from './firebase.js';
 import {doc,onSnapshot} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import {normalize} from './control-model.js';
-import {parseRelease,releaseUrl,platformAvailable,pageBlocked,summarizeStats,fetchJson,size,number} from './release-model.js?v=6321';
+import {parseRelease,releaseUrl,platformAvailable,pageBlocked,summarizeStats,fetchJson,size,number} from './release-model.js?v=650';
 const notice=document.getElementById('publicNotice');
 const main=document.querySelector('main');
 const page=location.pathname.split('/').pop()||'index.html';
 const all=s=>Array.from(document.querySelectorAll(s));
 const navLinks=all('a[href]').map(el=>{
  const href=el.getAttribute('href');
- const p=/^android\.html(?:[?#]|$)/i.test(href)?'android':/^pc\.html(?:[?#]|$)/i.test(href)?'pc':/^online\.html(?:[?#]|$)/i.test(href)?'multiplayer':null;
+ const p=/^android\.html(?:[?#]|$)/i.test(href)?'android':/^pc\.html(?:[?#]|$)/i.test(href)?'pc':/^ios\.html(?:[?#]|$)/i.test(href)?'ios':/^online\.html(?:[?#]|$)/i.test(href)?'multiplayer':null;
  return {el,href,p};
 }).filter(x=>x.p);
 const downloads=all('[data-release-platform]');
 const releaseLinks=all('[data-release-link]');
-let config=null,release=null,stats=null,controlMessage='Verificando disponibilidade dos serviços…',releaseMessage='Consultando a versão oficial…',statsMessage='Consultando estatísticas…',busy=false;
+let config=null,release=null,stats=null,webVersion=null,controlMessage='Verificando disponibilidade dos serviços…',releaseMessage='Consultando a versão oficial…',statsMessage='Consultando estatísticas…',busy=false;
 function put(selector,value){for(const el of all(selector))el.textContent=value;}
 function setLink(el,href,reason='Temporariamente indisponível'){
  if(href){el.setAttribute('href',href);el.removeAttribute('aria-disabled');delete el.dataset.controlDisabled;el.removeAttribute('title');el.removeAttribute('tabindex');}
@@ -22,6 +22,7 @@ function setLink(el,href,reason='Temporariamente indisponível'){
 function availability(p){
  if(!config)return 'Verificando disponibilidade';
  if(!platformAvailable(config,p))return 'Temporariamente indisponível';
+ if(p==='ios')return 'Beta · pelo navegador';
  if(p!=='multiplayer'&&!release)return 'Aguardando versão oficial';
  return p==='multiplayer'?'Beta • rede local':'Download disponível';
 }
@@ -52,7 +53,13 @@ function render(){
   setLink(el,a&&platformAvailable(config,p)?a.url:null,availability(p));
  }
  for(const el of releaseLinks)setLink(el,release&&platformAvailable(config,'android')&&platformAvailable(config,'pc')?releaseUrl(release):null);
- for(const p of ['android','pc','multiplayer']){
+ if(page==='ios.html'){
+  const ready=webVersion&&release&&webVersion.schema===1&&webVersion.build===release.build&&webVersion.version===release.version;
+  const can=!!ready&&platformAvailable(config,'ios');
+  for(const el of all('[data-web-launch]'))setLink(el,can?'play/index.html':null,'Aguardando publicação do jogo web');
+  put('[data-web-status]',can?'Jogo web disponível · '+webVersion.version:ready?'Serviço em manutenção.':'O jogo web ainda aguarda publicação da versão oficial. Verifique novamente em instantes.');
+ }
+ for(const p of ['android','pc','multiplayer','ios']){
   put('[data-platform-status="'+p+'"]',availability(p));
   put('[data-release-size="'+p+'"]',release?.[p]?size(release[p].bytes):'—');
  }
@@ -88,9 +95,14 @@ async function refresh(){
  busy=true;
  await Promise.all([
   (async()=>{try{const next=parseRelease(await fetchJson('updates/release.json'));if(release&&(next.build<release.build||(next.build===release.build&&JSON.stringify(next)!==JSON.stringify(release))))throw Error('Manifesto divergente');release=next;releaseMessage='Manifesto oficial · consultado às '+new Date().toLocaleTimeString('pt-BR');}catch(_){release=null;releaseMessage='Não foi possível confirmar a versão oficial. Tente novamente.';}render();})(),
+  (async()=>{if(page!=='ios.html')return;try{const r=await fetch('play/version.json',{cache:'no-store',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(10000):undefined});if(!r.ok)throw Error();const v=await r.json();if(v?.schema!==1||!Number.isSafeInteger(v.build)||typeof v.version!=='string')throw Error();webVersion=v}catch{webVersion=null}render()})(),
   (async()=>{try{stats=summarizeStats(await fetchJson('stats.json'));statsMessage='Contadores registrados pelo GitHub Releases; não representam pessoas únicas.';}catch(_){statsMessage=stats?'Consulta indisponível. Últimos dados mantidos.':'Contadores temporariamente indisponíveis.';}render();})()
  ]);
  busy=false;
+}
+if(page==='ios.html'){
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const d=document.getElementById('webDevice');if(d)d.textContent=ios?'iPhone/iPad detectado. Abra no Safari e gire a tela na horizontal.':'Você também pode jogar em um navegador compatível no computador ou Android.';
 }
 render();
 const valid=data=>data&&['siteMaintenance','androidMaintenance','pcMaintenance','multiplayerMaintenance','androidEnabled','pcEnabled'].every(k=>typeof data[k]==='boolean');
