@@ -5,6 +5,7 @@ import {loadGameAdmin,clearGameAdmin,refreshGameAdmin} from './game-admin.js?v=6
 import { loadControl, clearControl } from "./control-admin.js?v=661-recovery";
 import { auth, db } from './firebase.js';
 import {parseRelease,releaseUrl,fetchJson,size} from './release-model.js?v=6321';
+import {readReleaseStats} from './stats-live.js?v=6721';
 
 import {
     onAuthStateChanged,
@@ -21,7 +22,6 @@ import {
     doc
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
-const api = 'https://raw.githubusercontent.com/Lipefxp11/heavy-land/main/stats.json';
 
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('pt-BR');
@@ -32,6 +32,8 @@ let generation = 0;
 let authorized = false;
 let signingIn = false;
 let officialRelease = null;
+let releaseGeneration = -1;
+let lastForegroundRefresh = 0;
 
 function setText(id, value) {
     const el = $(id);
@@ -125,6 +127,8 @@ function summarize(releases) {
 }
 
 async function refreshRelease(g){
+    if(releaseGeneration===g)return;
+    releaseGeneration=g;
     try {
         const r=parseRelease(await fetchJson('updates/release.json'));
         if(g!==generation||!authorized)return;
@@ -147,7 +151,7 @@ async function refreshRelease(g){
         $('liveReleaseLink').hidden=true;
         $('liveReleaseLink').removeAttribute('href');
         setText('liveReleaseStatus','Não foi possível confirmar o manifesto oficial.');
-    }
+    } finally { if(releaseGeneration===g)releaseGeneration=-1; }
 }
 
 async function refresh() {
@@ -157,7 +161,8 @@ async function refresh() {
     busy = true;
 
     const g = generation;
-    const releaseTask=refreshRelease(g);
+    lastForegroundRefresh=Date.now();
+    refreshRelease(g);
 
     $('refresh').disabled = true;
 
@@ -165,20 +170,8 @@ async function refresh() {
 
     try {
 
-        const res = await fetch(
-            api + '?t=' + Date.now(),
-            { cache: 'no-store' }
-        );
-
-        if (!res.ok) {
-            throw Error('HTTP ' + res.status);
-        }
-
-        const releases = await res.json();
-
-        if (!Array.isArray(releases)) {
-            throw Error('Dados inválidos');
-        }
+        const result=await readReleaseStats(()=>fetchJson('stats.json'));
+        const releases=result.releases;
 
         if (g !== generation || !authorized) return;
 
@@ -247,14 +240,10 @@ async function refresh() {
             $('rows').append(tr);
         }
 
-        await releaseTask;
         if(g!==generation||!authorized)return;
-        last = new Date().toLocaleString('pt-BR');
-
-        setText(
-            'status',
-            'Consultado em ' + last + ' • GitHub Releases' + (officialRelease&&!rows.some(r=>r.tag===officialRelease.tag)?' • Estatísticas da nova versão aguardando sincronização.':'')
-        );
+        last = new Date(result.checkedAt).toLocaleString('pt-BR');
+        const source = result.source==='live'?'GitHub Releases · consulta direta':result.source==='recent'?'GitHub Releases · consulta recente':'Cópia automática do GitHub · os números podem estar atrasados';
+        setText('status',source+' · Consultado em '+last);
 
     } catch (e) {
 
@@ -532,4 +521,9 @@ setInterval(() => {
 
     }
 
-}, 60000);
+}, 120000);
+document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&authorized&&Date.now()-lastForegroundRefresh>=15000){
+        refresh(); refreshGameAdmin();
+    }
+});
