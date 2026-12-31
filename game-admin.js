@@ -2,10 +2,21 @@ import {db} from './firebase.js';
 import {collection,query,where,orderBy,limit,startAfter,getDocs,getCountFromServer,Timestamp,doc,updateDoc,getDoc,setDoc,deleteDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const $=id=>document.getElementById(id), coll=collection(db,'gameProfiles'), activity=collection(db,'gamePresence');
 const valid=s=>typeof s==='string'&&/^[A-Za-zÀ-ÖØ-öø-ÿ0-9 _.\-]{2,26}$/.test(s);
-let generation=0, authorized=false, cursor=null, busy=false, timer;
-const clear=()=>{for(const id of ['gameOnline','gameProfilesCount'])$(id).textContent='—';$('gameRows').replaceChildren();$('gameStatus').textContent='Aguardando autorização.';$('activityStatus').textContent='Aguardando autorização.';$('gameMore').disabled=true};
+let generation=0, authorized=false, cursor=null, busy=false, timer, allLoading=false;
+const clear=()=>{allLoading=false;if($('gameSearch'))$('gameSearch').value='';if($('gameAll'))$('gameAll').disabled=true;for(const id of ['gameOnline','gameProfilesCount'])$(id).textContent='—';$('gameRows').replaceChildren();$('gameStatus').textContent='Aguardando autorização.';$('activityStatus').textContent='Aguardando autorização.';$('gameMore').disabled=true};
 export function clearGameAdmin(){generation++;authorized=false;busy=false;cursor=null;clearTimeout(timer);clear()}
 const current=g=>authorized&&g===generation;
+const filterRows=()=>{
+ const value=($('gameSearch')?.value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+ let count=0;
+ for(const tr of $('gameRows').children){
+  const searchable=Array.from(tr.cells).slice(0,6).map(td=>td.textContent).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  tr.hidden=!!value&&!searchable.includes(value);if(!tr.hidden)count++;
+ }
+ if($('gameFiltered'))$('gameFiltered').textContent=count+' de '+$('gameRows').children.length+' perfis carregados visíveis.';
+};
+const allButton=()=>{if($('gameAll')){$('gameAll').textContent=allLoading?'Parar carregamento':'Carregar todos';$('gameAll').disabled=!authorized||!allLoading&&(busy||!cursor)}};
+
 const platforms={android:'Android',ios:'iOS / navegador',web:'Navegador',pc:'PC'};
 const cell=(row,value)=>{const td=document.createElement('td');td.textContent=value;row.append(td);return td};
 function render(item,g){
@@ -23,7 +34,7 @@ function render(item,g){
   const alias=answer.normalize('NFC').trim().replace(/\s+/g,' ');
   if(alias&&!valid(alias)){ $('gameStatus').textContent='Apelido inválido (2 a 26 caracteres).';return; }
   edit.disabled=true;
-  try{await updateDoc(doc(db,'gameProfiles',item.id),{managedAlias:alias});if(current(g)){d.managedAlias=alias;label.textContent=alias||'—';$('gameStatus').textContent='Apelido conectado atualizado. O login local não foi alterado.'}}
+  try{await updateDoc(doc(db,'gameProfiles',item.id),{managedAlias:alias});if(current(g)){d.managedAlias=alias;label.textContent=alias||'—';filterRows();$('gameStatus').textContent='Apelido conectado atualizado. O login local não foi alterado.'}}
   catch{if(current(g))$('gameStatus').textContent='Não foi possível alterar o perfil. Confira as regras administrativas.'}
   finally{edit.disabled=false}
  };
@@ -61,20 +72,21 @@ async function counts(g){
  $('gameProfilesCount').textContent=total.status==='fulfilled'?total.value.data().count.toLocaleString('pt-BR'):'—';
 }
 export async function refreshGameAdmin(more=false){
- if(!authorized||busy||more&&!cursor)return;
- const g=generation;busy=true;$('gameMore').disabled=true;$('gameReload').disabled=true;
+ if(!authorized||busy||more&&!cursor)return false;
+ const g=generation;busy=true;$('gameMore').disabled=true;$('gameReload').disabled=true;allButton();
  try{
   if(!more){cursor=null;$('gameRows').replaceChildren()}
   const list=query(coll,orderBy('linkedAt','desc'),...(more?[startAfter(cursor)]:[]),limit(50));
   const snap=await getDocs(list);
   if(!current(g))return;
   for(const item of snap.docs)$('gameRows').append(render(item,g));
-  cursor=snap.size===50?snap.docs[snap.docs.length-1]:null;
+  cursor=snap.size===50?snap.docs[snap.docs.length-1]:null;filterRows();
   $('gameMore').disabled=!cursor;
   $('gameStatus').textContent=$('gameRows').children.length+' perfis exibidos. Consulta às '+new Date().toLocaleTimeString('pt-BR')+'.';
   if(!more)await counts(g);
- }catch{if(current(g)){$('gameStatus').textContent='Perfis conectados indisponíveis. Publique as regras gameProfiles no Firestore.';$('gameProfilesCount').textContent='—';if(!more)await counts(g)}}
- finally{if(current(g)){busy=false;$('gameReload').disabled=false}}
+  return true;
+ }catch{if(current(g)){$('gameStatus').textContent='Perfis conectados indisponíveis. Publique as regras gameProfiles no Firestore.';$('gameProfilesCount').textContent='—';if(!more)await counts(g)}return false}
+ finally{if(current(g)){busy=false;$('gameReload').disabled=allLoading;$('gameMore').disabled=allLoading||!cursor;allButton()}}
 }
 export function loadGameAdmin(){
  clearGameAdmin();authorized=true;refreshGameAdmin();
@@ -82,3 +94,17 @@ export function loadGameAdmin(){
 }
 $('gameReload').addEventListener('click',()=>refreshGameAdmin());
 $('gameMore').addEventListener('click',()=>refreshGameAdmin(true));
+$('gameSearch')?.addEventListener('input',filterRows);
+$('gameAll')?.addEventListener('click',async()=>{
+ if(allLoading){allLoading=false;allButton();return}
+ if(!authorized||busy||!cursor)return;
+ const g=generation;allLoading=true;allButton();
+ try{
+  while(current(g)&&allLoading&&cursor){
+   if(!(await refreshGameAdmin(true)))break;
+   // Yield to the browser between paginated reads; allow the admin to stop.
+   await new Promise(resolve=>setTimeout(resolve,120));
+  }
+ }finally{if(current(g)){allLoading=false;$('gameReload').disabled=false;$('gameMore').disabled=!cursor;allButton();filterRows()}}
+});
+
