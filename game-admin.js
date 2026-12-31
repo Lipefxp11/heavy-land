@@ -1,5 +1,5 @@
 import {db} from './firebase.js';
-import {collection,query,where,orderBy,limit,startAfter,getDocs,getCountFromServer,Timestamp,doc,updateDoc} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {collection,query,where,orderBy,limit,startAfter,getDocs,getCountFromServer,Timestamp,doc,updateDoc,getDoc,setDoc,deleteDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const $=id=>document.getElementById(id), coll=collection(db,'gameProfiles'), activity=collection(db,'gamePresence');
 const valid=s=>typeof s==='string'&&/^[A-Za-zÀ-ÖØ-öø-ÿ0-9 _.\-]{2,26}$/.test(s);
 let generation=0, authorized=false, cursor=null, busy=false, timer;
@@ -27,7 +27,31 @@ function render(item,g){
   catch{if(current(g))$('gameStatus').textContent='Não foi possível alterar o perfil. Confira as regras administrativas.'}
   finally{edit.disabled=false}
  };
- actions.append(edit);return tr;
+ actions.append(edit);
+ const manage=document.createElement('button');manage.type='button';manage.textContent='Gerenciar apoio';actions.append(manage);
+ manage.onclick=async()=>{
+  if(!current(g))return;
+  const previous=actions.querySelector('.supportAdmin');if(previous){previous.remove();return}
+  const panel=document.createElement('div');panel.className='supportAdmin';
+  const code=document.createElement('p');code.textContent='Código do perfil: '+item.id;code.style.overflowWrap='anywhere';
+  const select=document.createElement('select');select.setAttribute('aria-label','Reconhecimento de apoio');
+  for(const [value,label] of [['','Sem reconhecimento'],['supporter','Apoiador'],['veteran','Apoiador veterano'],['founder','Fundador']]){const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option)}
+  const save=document.createElement('button');save.type='button';save.textContent='Salvar reconhecimento';save.disabled=true;
+  const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Verificando…';
+  panel.append(code,select,save,status);actions.append(panel);
+  const ref=doc(db,'supporters',item.id);
+  try{const currentSupport=await getDoc(ref);if(!current(g)||!panel.isConnected)return;select.value=currentSupport.exists()?currentSupport.data().level||'':'';status.textContent='Selecione o nível honorário.';save.disabled=false}
+  catch{status.textContent='Acesso indisponível. Publique as regras da coleção supporters.';return}
+  save.onclick=async()=>{
+   if(!current(g)||!confirm('Confirme o reconhecimento do perfil. Não são armazenados nome civil, valor ou comprovante.'))return;
+   save.disabled=true;
+   try{if(select.value)await setDoc(ref,{level:select.value,grantedAt:serverTimestamp()});else await deleteDoc(ref);
+    if(current(g))status.textContent='Reconhecimento atualizado. O jogo sincroniza na próxima consulta.';
+   }catch{if(current(g))status.textContent='Não foi possível salvar. Confira as regras.'}
+   finally{save.disabled=false}
+  }
+ };
+ return tr;
 }
 async function counts(g){
  const [online,total]=await Promise.allSettled([getCountFromServer(query(activity,where('lastPlayed','>=',Timestamp.fromMillis(Date.now()-120000)))),getCountFromServer(coll)]);

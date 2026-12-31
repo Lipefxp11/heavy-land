@@ -4,3 +4,5 @@
 #loginScreen h1,.dashboard h1{font-size:clamp(25px,5vw,48px);line-height:1.12;overflow-wrap:anywhere;letter-spacing:-.035em}#controlForm{max-width:800px}#controlForm fieldset{min-width:0;border:1px solid #ffffff26;border-radius:10px;padding:16px}#controlForm .check{display:flex;align-items:center;gap:10px;margin:10px 0}#controlForm input[type=checkbox]{width:20px;height:20px;accent-color:#ffbf38}#controlForm textarea{min-height:90px}#controlPanel{overflow-wrap:anywhere}
 
 .game-tools{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}#gamePanel th,#gamePanel td{white-space:nowrap}#gamePanel .tablewrap{overflow-x:auto}#gamePanel .hint{font-size:.9rem;opacity:.8}#gameRows button{white-space:nowrap;font-size:.85rem}
+
+.supportAdmin{min-width:210px;max-width:300px;padding:10px;margin-top:8px;background:#111b1d;border:1px solid #ffffff25;border-radius:8px}.supportAdmin p{font-size:12px;margin:5px 0}.supportAdmin select,.supportAdmin button{width:100%;margin:5px 0}

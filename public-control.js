@@ -33,7 +33,7 @@ function render(){
  if(!config)lines.push(controlMessage);
  else {
   if(blocked)lines.push('Manutenção: '+config.maintenanceMessage);
-  if(config.announcement)lines.push(config.announcement);
+  if(config.announcement&&!((release?.build||0)>=42&&config.announcement.includes('6.6.0')&&config.announcement.includes('6.6.1')&&/instalador não funciona|correção importante para Android/i.test(config.announcement)))lines.push(config.announcement);
 
  }
  const messages=lines.map(line=>{const p=document.createElement('p');p.textContent=line;return p;});
