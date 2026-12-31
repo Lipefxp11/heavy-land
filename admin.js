@@ -2,7 +2,7 @@
 'use strict';
 
 import {loadGameAdmin,clearGameAdmin,refreshGameAdmin} from './game-admin.js?v=6731';
-import { loadControl, clearControl } from "./control-admin.js?v=661-recovery";
+import { loadControl, clearControl, offerRelease } from "./control-admin.js?v=680";
 import { auth, db } from './firebase.js';
 import {parseRelease,releaseUrl,fetchJson,size} from './release-model.js?v=6321';
 import {readReleaseStats} from './stats-live.js?v=6721';
@@ -133,6 +133,7 @@ async function refreshRelease(g){
         const r=parseRelease(await fetchJson('updates/release.json'));
         if(g!==generation||!authorized)return;
         officialRelease=r;
+        offerRelease(r);
         setText('liveVersion',r.version);
         setText('liveBuild','Build '+r.build);
         setText('liveApkSize',size(r.android.bytes));
@@ -146,6 +147,7 @@ async function refreshRelease(g){
     } catch (_) {
         if(g!==generation||!authorized)return;
         officialRelease=null;
+        offerRelease(null);
         for(const id of ['liveVersion','liveApkSize','livePcSize','liveMode'])setText(id,'—');
         setText('liveBuild','');setText('liveNotes','');
         $('liveReleaseLink').hidden=true;
