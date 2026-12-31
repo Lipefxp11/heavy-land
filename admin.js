@@ -2,7 +2,7 @@
 'use strict';
 
 import {loadGameAdmin,clearGameAdmin,refreshGameAdmin} from './game-admin.js?v=651';
-import { loadControl, clearControl } from "./control-admin.js?v=40";
+import { loadControl, clearControl } from "./control-admin.js?v=661-recovery";
 import { auth, db } from './firebase.js';
 import {parseRelease,releaseUrl,fetchJson,size} from './release-model.js?v=6321';
 

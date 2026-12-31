@@ -1,7 +1,7 @@
 import {db} from './firebase.js';
 import {doc,onSnapshot} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import {normalize} from './control-model.js';
-import {parseRelease,releaseUrl,platformAvailable,pageBlocked,summarizeStats,fetchJson,size,number} from './release-model.js?v=650';
+import {parseRelease,releaseUrl,platformAvailable,pageBlocked,summarizeStats,fetchJson,size,number} from './release-model.js?v=661-recovery';
 const notice=document.getElementById('publicNotice');
 const main=document.querySelector('main');
 const page=location.pathname.split('/').pop()||'index.html';
@@ -48,9 +48,11 @@ function render(){
  for(const el of downloads){
   const p=el.dataset.releasePlatform;
   const a=release?.[p];
-  const label=p==='android'?'APK Android':'ZIP para PC';
-  el.textContent=a?'Baixar '+label+' · '+release.version+' · '+size(a.bytes):'Baixar '+label;
-  setLink(el,a&&platformAvailable(config,p)?a.url:null,availability(p));
+  const label=el.dataset.releaseAction||(p==='android'?'Baixar APK Android':'Baixar ZIP para PC');
+  const min=Number(el.dataset.minBuild||0);
+  const allowed=!!a&&release.build>=min&&platformAvailable(config,p);
+  el.textContent=a&&release.build>=min?label+' · '+release.version+' · '+size(a.bytes):label;
+  setLink(el,allowed?a.url:null,a&&release.build<min?'Aguardando versão corrigida':availability(p));
  }
  for(const el of releaseLinks)setLink(el,release&&platformAvailable(config,'android')&&platformAvailable(config,'pc')?releaseUrl(release):null);
  if(page==='ios.html'){
