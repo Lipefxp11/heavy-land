@@ -37,7 +37,7 @@ function render(){
 
  }
  const messages=lines.map(line=>{const p=document.createElement('p');p.textContent=line;return p;});
- if(config?.changelog&&!blocked&&(page==='index.html'||page==='android.html')){const details=document.createElement('details'),summary=document.createElement('summary'),p=document.createElement('p');summary.textContent='Novidades e comunicados';p.textContent=config.changelog;details.append(summary,p);messages.push(details);}
+ if(config?.changelog&&!blocked&&(!release||config.version===release.version)&&config.changelog!==release?.changelog&&(page==='index.html'||page==='android.html')){const details=document.createElement('details'),summary=document.createElement('summary'),p=document.createElement('p');summary.textContent='Novidades e comunicados';p.textContent=config.changelog;details.append(summary,p);messages.push(details);}
  if(blocked&&page!=='report.html'){
   const heading=document.createElement('h2');heading.textContent=config?'Serviço em manutenção':'Verificando serviços';
   messages.unshift(heading);
