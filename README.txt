@@ -1,5 +1,4 @@
-HEAVY LAND — Console 3.0
-Extraia o ZIP e envie os arquivos para a raiz do repositório main, substituindo os existentes. Preserve .github/workflows, stats.json e downloads existentes. Não é necessário reenviar APK ou PC.
-O Firebase deve manter as regras restritivas já configuradas: reports com criação autenticada e leitura/exclusão administrativa; players com nickname próprio e leitura administrativa; demais acessos negados. Confira o UID administrador no console. O painel testa autorização de leitura de reports antes de exibir dados. Não publique regras abertas.
-Confira firebase.js com a configuração Web original do console (transcrita da captura). Se divergir, mantenha a configuração original com exports auth e db.
-Teste login administrador, login comum (deve ser negado no painel), cadastro voluntário e envio de reporte. Dados online e sessões ainda dependem do código do jogo. Não há identificação de quem baixou pelo GitHub. A atualização das estatísticas depende do workflow existente.
+HEAVY LAND — site oficial de distribuição
+Android, PC e navegador (beta). As versões disponíveis são identificadas pelo manifesto público de publicação.
+Suporte e reportes: https://lipefxp11.github.io/heavy-land/report.html
+© 2026 HEAVY LAND. Todos os direitos reservados ao conteúdo original.
