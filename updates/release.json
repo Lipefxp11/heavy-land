@@ -1,23 +1,23 @@
 {
   "schema": 1,
-  "version": "6.7.0",
-  "tag": "v6.7.0",
-  "build": 43,
+  "version": "6.7.1",
+  "tag": "v6.7.1",
+  "build": 44,
   "mandatory": true,
-  "changelog": "HEAVYLAND 6.7.0 — Operação Pedra Alta\n• Dez modelos industriais inéditos, com estruturas e implementos específicos, reutilizando os sistemas hidráulicos testados.\n• Mina com pátios texturizados de triagem e carga, estoque persistente, transporte ao britador e venda.\n• FPS compacto no canto, medição de quadros reais e redução de cálculos de interface.\n• Renderização direta em celulares, qualidade adaptativa, sombras seletivas e texturas de sinalização compartilhadas.\n• Animação do trabalhador com transições de pose mais suaves; melhorias no Safari.\n• Atualização preserva os mundos e assinatura originais. Android 9+; iOS pelo navegador compatível.\n• Multiplayer beta: protocolo 66 (salas com clientes da mesma versão).",
+  "changelog": "HEAVYLAND 6.7.1 — Comunidade\n• Avisos de atualização e manutenção compactos, novidades recolhidas e comunicados antigos filtrados.\n• Convite opcional para a comunidade, uma vez por versão.\n• Área de reconhecimento de apoiadores, três novos uniformes cosméticos e consulta de nível por perfil conectado.\n• A concessão depende de conferência manual pela administração e regras Firestore; nenhum pagamento é confirmado pelo jogo.\n• Mesma assinatura, progresso local e protocolo 66. Android 9+, PC e edição web beta.",
   "android": {
-    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.7.0/HEAVYLAND.apk",
-    "bytes": 15467686,
-    "sha256": "b828cbe583c909553422bc5a8de344b26df68916ad409220dc66d325302fda21"
+    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.7.1/HEAVYLAND.apk",
+    "bytes": 15471102,
+    "sha256": "0030a52837b5112eef4b53ace52c32cf8d5e00db45ed160dde0d696cca66d432"
   },
   "pc": {
-    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.7.0/HEAVYLAND-PC.zip",
-    "bytes": 28651991,
-    "sha256": "d9ea4b4aa29028c9c547fe734e92c854255e06e1d0a49f990bd261be55741497"
+    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.7.1/HEAVYLAND-PC.zip",
+    "bytes": 28666341,
+    "sha256": "706a4dad156e803d7365a5c63f5fb49d3607579eae5388821085f5b64379e20f"
   },
   "web": {
-    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.7.0/HEAVYLAND-WEB.zip",
-    "bytes": 14424813,
-    "sha256": "e547a983f2864468b8c85895a37cbb142d083c6e8f48c05a6e3ff3293c7c9462"
+    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.7.1/HEAVYLAND-WEB.zip",
+    "bytes": 14431822,
+    "sha256": "bb2bf31ea10a6588a0db43b2d4067d896dd401f9306e18405c8efd01b5dad666"
   }
 }
