@@ -1,23 +1,23 @@
 {
   "schema": 1,
-  "version": "6.8.0",
-  "tag": "v6.8.0",
-  "build": 47,
+  "version": "6.9.0",
+  "tag": "v6.9.0",
+  "build": 48,
   "mandatory": false,
-  "changelog": "HEAVYLAND 6.8.0 — Vale do Rio Grande\n• Novo traçado no mundo atual, com duas ligações fluviais de norte a sul, estradas mais suaves e relevo mais baixo.\n• Patrol articulada com direção progressiva e apoio revisto para veículos estacionados.\n• Resgate offline a pé. Aproxime-se da frente ou traseira, toque em Pegar cabo, caminhe até o segundo veículo e engate. Entre no veículo a recuperar e toque em Recolher.\n• Luzes de posição traseiras à noite, faróis direcionais na Patrol e avisos mais compactos.",
+  "changelog": "HEAVYLAND 6.9.0 — Transamazônica • Ponte de Barro\n• Novas partidas no pátio da BR-230, com loja de frota e balcão de materiais.\n• Escolha o norte ou o sul. Tire barro das laterais, construa o aterro e atravesse dirigindo. R$ 12.000 pela primeira passagem e R$ 18.000 pela segunda.\n• A loja se muda após cada travessia e o novo local aparece no mapa.\n• Cabo de aço offline sem botão Recolher. Engate a pé nos dois veículos e acelere com o veículo livre. A Patrol 160X articulada tem a maior força de reboque.",
   "android": {
-    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.8.0/HEAVYLAND.apk",
-    "bytes": 15800562,
-    "sha256": "a1516f29e9ba3aac0c5c9fc08d1adb6fc9e0bd48d42d321a47b5e461b5a1b324"
+    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.9.0/HEAVYLAND.apk",
+    "bytes": 15802618,
+    "sha256": "92cb5e67dc92a7966f103aa6c64270c521a74fd8c750f2fd5c070cbdb8d2d7dc"
   },
   "pc": {
-    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.8.0/HEAVYLAND-PC.zip",
-    "bytes": 29319740,
-    "sha256": "11652aebe985210eb83eb3ec81718d72fd997327cc6dcdc2c08cf7c5a36f2a81"
+    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.9.0/HEAVYLAND-PC.zip",
+    "bytes": 29325313,
+    "sha256": "b07988f8daed1d016c965359fc3b8364dc137f8a0c83d2ac3bc5aea9f844c573"
   },
   "web": {
-    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.8.0/HEAVYLAND-WEB.zip",
-    "bytes": 14761407,
-    "sha256": "7610e042d71e6a48b6d3d0f99cbee4b2ecb8f6fbe70271ee7d053be5fce38e35"
+    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.9.0/HEAVYLAND-WEB.zip",
+    "bytes": 14763502,
+    "sha256": "83677997af06a29b5011f2846d4305a9af3d0eed82208c9772bea285003e1f97"
   }
 }
