@@ -1,23 +1,23 @@
 {
   "schema": 1,
-  "version": "6.11.0",
-  "tag": "v6.11.0",
-  "build": 51,
+  "version": "6.11.1",
+  "tag": "v6.11.1",
+  "build": 52,
   "mandatory": false,
-  "changelog": "HEAVYLAND 6.11.0 — Caminhos do Brasil\n• Estrada ampliada com regiões inspiradas na Transamazônica, em Mato Grosso e no Rio Grande do Norte. Procure os três baús em locais abandonados.\n• Mina do Caracol com descida em espiral, granito, quartzo e minério de ferro. A pé, abra a pausa e equipe a britadeira. O comando de detonação aparece após posicionar a carga virtual.\n• Solo mais macio, novos detalhes no barro, ajustes de torque e fumaça, vidros mais claros e operador com pedais e joysticks animados.\n• Bois, vacas, cães e pássaros com canto diurno.\n• Em pausa, escolha Reportar bug, revise o texto e compartilhe. Dados técnicos opcionais.\n• Baús e ferramenta de mineração disponíveis no modo individual e para o anfitrião. A fauna é local.",
+  "changelog": "HEAVYLAND 6.11.1 — Desempenho nas máquinas\n• A Patrol 160X e o terreno de partida são preparados durante o carregamento.\n• Vegetação fora da câmera é filtrada e árvores distantes usam menos geometria.\n• Trechos detalhados da estrada são montados aos poucos durante a viagem.\n• As rodas reaproveitam consultas ao solo. Máquinas estacionadas deixam de recalcular a suspensão por marcas distantes.\n• Sob carga elevada, o jogo ajusta o detalhe das máquinas compatíveis e o alcance dos terrenos sem mudar a física.",
   "android": {
-    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.11.0/HEAVYLAND.apk",
-    "bytes": 15810318,
-    "sha256": "2ca37f9e76869dc928be13b458420538cf98dc47d2a6df2f9a68d0490577fb00"
+    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.11.1/HEAVYLAND.apk",
+    "bytes": 15811698,
+    "sha256": "52fdde5e7d23f5af511ac9bb0044b44baa7ef2b7b7e0121baeb4323ec3c86f5a"
   },
   "pc": {
-    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.11.0/HEAVYLAND-PC.zip",
-    "bytes": 29340680,
-    "sha256": "c7ee6c132d5bcbc9fb288f195f1ee1c771522ad7fa225b4851b815804d75fb2b"
+    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.11.1/HEAVYLAND-PC.zip",
+    "bytes": 29344872,
+    "sha256": "65ae87f7660a1b55068f01ea22d4a99a5223ada8c523a550c9047565ef1b8e12"
   },
   "web": {
-    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.11.0/HEAVYLAND-WEB.zip",
-    "bytes": 14771130,
-    "sha256": "3e0770646d38681b6af2044074afe71187fdd8b9c716ff33b3ef7e16d8fa6041"
+    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.11.1/HEAVYLAND-WEB.zip",
+    "bytes": 14772289,
+    "sha256": "05dfc890f80552720a5eff0de7e2dc7c2155dfa5a09bd2119500f2666d870340"
   }
 }
