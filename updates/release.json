@@ -1,23 +1,23 @@
 {
   "schema": 1,
-  "version": "6.11.1",
-  "tag": "v6.11.1",
-  "build": 52,
+  "version": "6.11.4",
+  "tag": "v6.11.4",
+  "build": 55,
   "mandatory": false,
-  "changelog": "HEAVYLAND 6.11.1 — Desempenho nas máquinas\n• A Patrol 160X e o terreno de partida são preparados durante o carregamento.\n• Vegetação fora da câmera é filtrada e árvores distantes usam menos geometria.\n• Trechos detalhados da estrada são montados aos poucos durante a viagem.\n• As rodas reaproveitam consultas ao solo. Máquinas estacionadas deixam de recalcular a suspensão por marcas distantes.\n• Sob carga elevada, o jogo ajusta o detalhe das máquinas compatíveis e o alcance dos terrenos sem mudar a física.",
+  "changelog": "HEAVYLAND 6.11.4 — Partidas longas\n• Salvamento por regiões alteradas no Android.\n• Limpeza de memória durante a partida, sem apagar obras.\n• Menos cálculos de água no terreno seco e ajustes no áudio.\n• Árvores ao redor do pátio e melhorias na renderização de máquinas e estradas.",
   "android": {
-    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.11.1/HEAVYLAND.apk",
-    "bytes": 15811698,
-    "sha256": "52fdde5e7d23f5af511ac9bb0044b44baa7ef2b7b7e0121baeb4323ec3c86f5a"
+    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.11.4/HEAVYLAND.apk",
+    "bytes": 15946994,
+    "sha256": "9a9684329aaf47110d46066a732e243b31cf4bdcb10dc85eeb26fe8a4b380f73"
   },
   "pc": {
-    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.11.1/HEAVYLAND-PC.zip",
-    "bytes": 29344872,
-    "sha256": "65ae87f7660a1b55068f01ea22d4a99a5223ada8c523a550c9047565ef1b8e12"
+    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.11.4/HEAVYLAND-PC.zip",
+    "bytes": 29613055,
+    "sha256": "5fd05b59d5ad0bf06c36085fb4867c1c52c5d2b21028f016fe679198be78e1f7"
   },
   "web": {
-    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.11.1/HEAVYLAND-WEB.zip",
-    "bytes": 14772289,
-    "sha256": "05dfc890f80552720a5eff0de7e2dc7c2155dfa5a09bd2119500f2666d870340"
+    "url": "https://github.com/Lipefxp11/heavy-land/releases/download/v6.11.4/HEAVYLAND-WEB.zip",
+    "bytes": 14905528,
+    "sha256": "3a24f8621fbfe87dba2c8e3cfab7d304bb2afe19b15ad2e98aff322bdff5d80f"
   }
 }
