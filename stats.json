@@ -9,22 +9,22 @@
       {
         "name": "HEAVYLAND-PC.zip",
         "size": 29340680,
-        "download_count": 0
+        "download_count": 5
       },
       {
         "name": "HEAVYLAND-WEB.zip",
         "size": 14771130,
-        "download_count": 0
+        "download_count": 3
       },
       {
         "name": "HEAVYLAND.apk",
         "size": 15810318,
-        "download_count": 0
+        "download_count": 149
       },
       {
         "name": "release.json",
         "size": 1551,
-        "download_count": 0
+        "download_count": 2
       }
     ]
   },
@@ -48,7 +48,7 @@
       {
         "name": "HEAVYLAND.apk",
         "size": 15803806,
-        "download_count": 220
+        "download_count": 223
       },
       {
         "name": "release.json",
